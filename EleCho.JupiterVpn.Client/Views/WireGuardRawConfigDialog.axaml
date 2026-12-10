@@ -1,0 +1,48 @@
+<UserControl
+    x:Class="EleCho.JupiterVpn.Client.Views.WireGuardRawConfigDialog"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:m3="https://github.com/Shirasagi0012/Material3Expressive.Avalonia"
+    xmlns:vm="using:EleCho.JupiterVpn.Client.ViewModels"
+    x:DataType="vm:WireGuardRawConfigDialogViewModel">
+    <!--  由 MainWindow 放在 dialog-surface 里 (宽 720)  -->
+
+    <Grid RowDefinitions="Auto,Auto,*,Auto">
+        <TextBlock Classes="dialog-title" Text="WireGuard 原始配置" />
+        <TextBlock
+            Grid.Row="1"
+            Classes="dialog-lead"
+            Text="直接编辑 .conf 格式的配置, 保存时会重新解析" />
+
+        <TextBox
+            Grid.Row="2"
+            MinHeight="320"
+            Margin="24,12,24,0"
+            VerticalAlignment="Stretch"
+            AcceptsReturn="True"
+            AcceptsTab="True"
+            Classes="field mono"
+            Text="{Binding ConfigText}"
+            TextWrapping="NoWrap"
+            Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+            VerticalContentAlignment="Top"
+            m3:MaterialTextField.IsError="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+            m3:MaterialTextField.SupportingText="{Binding ErrorMessage}" />
+
+        <Grid
+            Grid.Row="3"
+            Classes="dialog-footer"
+            ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="1" Classes="dialog-actions">
+                <Button
+                    Command="{Binding CancelCommand}"
+                    Content="取消"
+                    Theme="{StaticResource MaterialTextButtonTheme}" />
+                <Button
+                    Command="{Binding ConfirmCommand}"
+                    Content="保存"
+                    m3:MaterialButton.Icon="{m3:Symbol Check}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

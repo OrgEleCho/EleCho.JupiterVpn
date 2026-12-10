@@ -1,0 +1,166 @@
+<UserControl
+    x:Class="EleCho.JupiterVpn.Client.Views.Tabs.StatusTabView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ca="https://github.com/Shirasagi0012/ComposeAnimation"
+    xmlns:controls="using:EleCho.JupiterVpn.Client.Controls"
+    xmlns:m3="https://github.com/Shirasagi0012/Material3Expressive.Avalonia"
+    xmlns:shapeControls="using:MaterialShapes.Controls"
+    xmlns:shapes="using:MaterialShapes"
+    xmlns:views="using:EleCho.JupiterVpn.Client.Views"
+    xmlns:vm="using:EleCho.JupiterVpn.Client.ViewModels"
+    x:DataType="vm:StatusTabPageViewModel">
+
+    <Panel>
+        <!--  ===== 选中了配置 =====  -->
+        <ca:AnimatedVisibility Classes="state" Visible="{Binding CurrentStatusViewModel, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                <controls:FillWidthPanel>
+                    <StackPanel
+                        Margin="4,20,28,28"
+                        DataContext="{Binding $parent[UserControl].((vm:StatusTabPageViewModel)DataContext).CurrentStatusViewModel}"
+                        Spacing="12"
+                        x:DataType="vm:VpnStatusViewModelBase">
+
+                        <!--  主卡片: 状态形状, 名称, 状态和连接按钮. 已连接时整张卡片换成主题色  -->
+                        <Border
+                            Classes="hero"
+                            Classes.connected="{Binding IsConnected}"
+                            Classes.error="{Binding HasError}"
+                            Classes.transitioning="{Binding IsTransitioning}">
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="28">
+                                <controls:ConnectionGlyph
+                                    Width="136"
+                                    Height="136"
+                                    VerticalAlignment="Center"
+                                    State="{Binding ConnectionState}" />
+
+                                <StackPanel
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Spacing="4">
+                                    <Border Classes="chip protocol-chip">
+                                        <TextBlock Text="{Binding ProtocolName}" />
+                                    </Border>
+                                    <TextBlock
+                                        Classes="hero-title"
+                                        Text="{Binding ProfileName}"
+                                        TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Classes="hero-state" Text="{Binding ConnectionState, Converter={x:Static vm:MainViewModel.StateTextConverter}}" />
+                                    <TextBlock Classes="hero-desc" Text="{Binding StatusDescription}" />
+                                    <TextBlock
+                                        Classes="hero-desc"
+                                        IsVisible="{Binding $parent[UserControl].((vm:StatusTabPageViewModel)DataContext).ReconnectStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                        Text="{Binding $parent[UserControl].((vm:StatusTabPageViewModel)DataContext).ReconnectStatus}" />
+
+                                    <!--  连接 / 断开: 两个按钮在同一处交替淡入  -->
+                                    <Panel Margin="0,14,0,0" HorizontalAlignment="Left">
+                                        <ca:AnimatedVisibility Classes="state" Visible="{Binding CanStart}">
+                                            <Button
+                                                Classes="medium"
+                                                Command="{Binding $parent[UserControl].((vm:StatusTabPageViewModel)DataContext).ConnectCommand}"
+                                                Content="连接"
+                                                m3:MaterialButton.Icon="{m3:Symbol PowerSettingsNew}" />
+                                        </ca:AnimatedVisibility>
+                                        <ca:AnimatedVisibility Classes="state" Visible="{Binding !CanStart}">
+                                            <Button
+                                                Classes="medium"
+                                                Command="{Binding $parent[UserControl].((vm:StatusTabPageViewModel)DataContext).DisconnectCommand}"
+                                                Content="断开"
+                                                Theme="{StaticResource MaterialTonalButtonTheme}"
+                                                m3:MaterialButton.Icon="{m3:Symbol LinkOff}" />
+                                        </ca:AnimatedVisibility>
+                                    </Panel>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!--  流量和地址  -->
+                        <UniformGrid
+                            Classes="stats"
+                            ColumnSpacing="12"
+                            Columns="2"
+                            RowSpacing="12">
+                            <Border Classes="stat-tile">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                    <Border Classes="stat-icon upload">
+                                        <m3:MaterialSymbol Symbol="ArrowUpward" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Classes="stat-label" Text="上行" />
+                                        <SelectableTextBlock Classes="stat-value" Text="{Binding UploadTraffic}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <Border Classes="stat-tile">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                    <Border Classes="stat-icon download">
+                                        <m3:MaterialSymbol Symbol="ArrowDownward" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Classes="stat-label" Text="下行" />
+                                        <SelectableTextBlock Classes="stat-value" Text="{Binding DownloadTraffic}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <Border Classes="stat-tile">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                    <Border Classes="stat-icon">
+                                        <m3:MaterialSymbol Symbol="Lan" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Classes="stat-label" Text="虚拟 IP" />
+                                        <SelectableTextBlock Classes="stat-value" Text="{Binding VirtualIp}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                            <Border Classes="stat-tile" ToolTip.Tip="{Binding RouteListTooltip}">
+                                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+                                    <Border Classes="stat-icon">
+                                        <m3:MaterialSymbol Symbol="Route" />
+                                    </Border>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Classes="stat-label" Text="路由" />
+                                        <SelectableTextBlock Classes="stat-value" Text="{Binding RouteCount}" />
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </UniformGrid>
+
+                        <!--  协议相关的详细信息  -->
+                        <ContentControl Content="{Binding}">
+                            <ContentControl.DataTemplates>
+                                <DataTemplate DataType="vm:SslVpnStatusViewModel">
+                                    <views:SslVpnStatusView />
+                                </DataTemplate>
+                                <DataTemplate DataType="vm:WireGuardStatusViewModel">
+                                    <views:WireGuardStatusView />
+                                </DataTemplate>
+                            </ContentControl.DataTemplates>
+                        </ContentControl>
+                    </StackPanel>
+                </controls:FillWidthPanel>
+            </ScrollViewer>
+        </ca:AnimatedVisibility>
+
+        <!--  ===== 没有选中配置 =====  -->
+        <ca:AnimatedVisibility Classes="state" Visible="{Binding CurrentStatusViewModel, Converter={x:Static ObjectConverters.IsNull}}">
+            <StackPanel Margin="0,0,24,64" Classes="empty-state">
+                <Panel
+                    Width="112"
+                    Height="112"
+                    HorizontalAlignment="Center">
+                    <shapeControls:MaterialShapeView Background="{StaticResource M3.PrimaryContainer}" Shape="{x:Static shapes:MaterialShapeCatalog.Cookie12Sided}" />
+                    <m3:MaterialSymbol
+                        Width="48"
+                        Height="48"
+                        Fill="1"
+                        Foreground="{StaticResource M3.OnPrimaryContainer}"
+                        Symbol="VpnLock" />
+                </Panel>
+                <TextBlock Classes="title" Text="选择一个配置" />
+                <TextBlock Classes="page-lead" Text="在左边选择配置查看状态并连接; 双击配置可以直接连接或断开" />
+            </StackPanel>
+        </ca:AnimatedVisibility>
+    </Panel>
+</UserControl>

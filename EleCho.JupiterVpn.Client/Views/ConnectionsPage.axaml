@@ -1,0 +1,212 @@
+<UserControl
+    x:Class="EleCho.JupiterVpn.Client.Views.ConnectionsPage"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ca="https://github.com/Shirasagi0012/ComposeAnimation"
+    xmlns:controls="using:EleCho.JupiterVpn.Client.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:m3="https://github.com/Shirasagi0012/Material3Expressive.Avalonia"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:models="using:EleCho.JupiterVpn.Client.Models"
+    xmlns:shapeControls="using:MaterialShapes.Controls"
+    xmlns:shapes="using:MaterialShapes"
+    xmlns:tabs="using:EleCho.JupiterVpn.Client.Views.Tabs"
+    xmlns:views="using:EleCho.JupiterVpn.Client.Views"
+    xmlns:vm="using:EleCho.JupiterVpn.Client.ViewModels"
+    d:DesignHeight="680"
+    d:DesignWidth="1000"
+    x:DataType="vm:MainViewModel"
+    mc:Ignorable="d">
+
+    <Panel>
+        <Border Classes="content-pane">
+            <Grid ColumnDefinitions="340,*">
+
+                <!--  ===== 左边: 配置列表 =====  -->
+                <Grid RowDefinitions="Auto,*">
+                    <Grid
+                        Margin="28,20,16,12"
+                        ColumnDefinitions="*,Auto"
+                        MinHeight="56">
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock Classes="page-title" Text="配置" />
+                            <TextBlock Classes="label" Text="{Binding ProfileCountText}" />
+                        </StackPanel>
+                        <m3:IconButton
+                            x:Name="AddButton"
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            AutomationProperties.Name="新建配置"
+                            Click="AddButton_Click"
+                            Symbol="Add"
+                            Theme="{StaticResource MaterialTonalIconButtonTheme}"
+                            ToolTip.Tip="新建或导入配置" />
+                    </Grid>
+
+                    <ca:AnimatedVisibility
+                        Grid.Row="1"
+                        Classes="state"
+                        Visible="{Binding HasProfiles}">
+                        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                            <ItemsControl
+                                x:Name="ProfileList"
+                                Margin="12,0,12,24"
+                                ItemsSource="{Binding Profiles}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="4" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="models:VpnProfile">
+                                        <m3:ListItem
+                                            Classes="profile-row"
+                                            Classes.connected="{Binding IsConnected}"
+                                            Classes.error="{Binding HasError}"
+                                            Classes.transitioning="{Binding IsTransitioning}"
+                                            Command="{Binding $parent[ItemsControl].((vm:MainViewModel)DataContext).SelectProfileCommand}"
+                                            CommandParameter="{Binding}"
+                                            ContextRequested="Profile_ContextRequested"
+                                            DoubleTapped="Profile_DoubleTapped"
+                                            InteractionMode="SingleSelection">
+                                            <m3:ListItem.IsSelected>
+                                                <MultiBinding Converter="{x:Static views:UiConverters.SameReference}">
+                                                    <Binding />
+                                                    <Binding Path="$parent[ItemsControl].((vm:MainViewModel)DataContext).SelectedProfile" />
+                                                </MultiBinding>
+                                            </m3:ListItem.IsSelected>
+                                            <m3:ListItem.LeadingContent>
+                                                <Panel Classes="protocol-tile">
+                                                    <shapeControls:MaterialShapeView Shape="{Binding ProtocolType, Converter={x:Static views:UiConverters.ProtocolShape}}" />
+                                                    <m3:MaterialSymbol Fill="1" Symbol="{Binding ProtocolType, Converter={x:Static views:UiConverters.ProtocolSymbol}}" />
+                                                    <Ellipse Classes="state-dot" IsVisible="{Binding !IsIdle}" />
+                                                </Panel>
+                                            </m3:ListItem.LeadingContent>
+                                            <m3:ListItem.Content>
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <TextBlock
+                                                        Classes="profile-name"
+                                                        Text="{Binding Name}"
+                                                        TextTrimming="CharacterEllipsis" />
+                                                    <m3:MaterialSymbol
+                                                        Classes="auto-connect"
+                                                        IsVisible="{Binding AutoConnectOnStartup}"
+                                                        Symbol="RocketLaunch"
+                                                        ToolTip.Tip="启动时自动连接" />
+                                                </StackPanel>
+                                            </m3:ListItem.Content>
+                                            <m3:ListItem.SupportingContent>
+                                                <TextBlock
+                                                    Classes="profile-server"
+                                                    Text="{Binding DisplayServer}"
+                                                    TextTrimming="CharacterEllipsis" />
+                                            </m3:ListItem.SupportingContent>
+                                            <m3:ListItem.TrailingContent>
+                                                <Border Classes="chip state-chip" IsVisible="{Binding !IsIdle}">
+                                                    <TextBlock Text="{Binding ConnectionState, Converter={x:Static vm:MainViewModel.StateTextConverter}}" />
+                                                </Border>
+                                            </m3:ListItem.TrailingContent>
+                                        </m3:ListItem>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </ca:AnimatedVisibility>
+
+                    <!--  还没有配置: 列表区域的空状态  -->
+                    <ca:AnimatedVisibility
+                        Grid.Row="1"
+                        Classes="state"
+                        Visible="{Binding !HasProfiles}">
+                        <StackPanel
+                            Margin="24,0,24,80"
+                            Classes="empty-state"
+                            Spacing="10">
+                            <Panel
+                                Width="88"
+                                Height="88"
+                                HorizontalAlignment="Center">
+                                <shapeControls:MaterialShapeView Background="{StaticResource M3.SecondaryContainer}" Shape="{x:Static shapes:MaterialShapeCatalog.Cookie9Sided}" />
+                                <m3:MaterialSymbol
+                                    Width="36"
+                                    Height="36"
+                                    Fill="1"
+                                    Foreground="{StaticResource M3.OnSecondaryContainer}"
+                                    Symbol="VpnKey" />
+                            </Panel>
+                            <TextBlock Classes="title" Text="还没有配置" />
+                            <TextBlock Classes="page-lead" Text="新建一个 SSLVPN 或 WireGuard 配置, 也可以导入 WireGuard 的 .conf 文件" />
+                            <Button
+                                Margin="0,8,0,0"
+                                HorizontalAlignment="Center"
+                                Click="AddButton_Click"
+                                Content="新建配置"
+                                m3:MaterialButton.Icon="{m3:Symbol Add}" />
+                        </StackPanel>
+                    </ca:AnimatedVisibility>
+                </Grid>
+
+                <!--  ===== 右边: 选中配置的状态 =====  -->
+                <tabs:StatusTabView Grid.Column="1" DataContext="{Binding StatusPage}" />
+            </Grid>
+        </Border>
+
+        <!--  右键菜单的锚点: 1x1 的透明点, 打开菜单前移到光标位置  -->
+        <Border
+            x:Name="MenuAnchor"
+            Width="1"
+            Height="1"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            IsHitTestVisible="False" />
+
+        <!--  配置的右键菜单  -->
+        <m3:DropdownMenuPopup x:Name="ProfileMenu" DismissRequested="ProfileMenu_DismissRequested">
+            <m3:DropdownMenuPopup.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="2" />
+                </ItemsPanelTemplate>
+            </m3:DropdownMenuPopup.ItemsPanel>
+            <m3:DropdownMenuGroup>
+                <m3:DropdownMenuItem
+                    x:Name="ConnectMenuItem"
+                    Click="ConnectMenuItem_Click"
+                    Content="连接"
+                    LeadingIcon="{m3:Symbol PowerSettingsNew}"
+                    Theme="{StaticResource MaterialExpressiveDropdownMenuItemTheme}" />
+                <m3:DropdownMenuItem
+                    x:Name="DisconnectMenuItem"
+                    Click="DisconnectMenuItem_Click"
+                    Content="断开"
+                    LeadingIcon="{m3:Symbol LinkOff}"
+                    Theme="{StaticResource MaterialExpressiveDropdownMenuItemTheme}" />
+            </m3:DropdownMenuGroup>
+            <m3:DropdownMenuGroup>
+                <m3:DropdownMenuItem
+                    Click="EditMenuItem_Click"
+                    Content="编辑"
+                    LeadingIcon="{m3:Symbol Edit}"
+                    Theme="{StaticResource MaterialExpressiveDropdownMenuItemTheme}" />
+                <m3:DropdownMenuItem
+                    x:Name="RawConfigMenuItem"
+                    Click="RawConfigMenuItem_Click"
+                    Content="编辑原始配置"
+                    LeadingIcon="{m3:Symbol Code}"
+                    Theme="{StaticResource MaterialExpressiveDropdownMenuItemTheme}" />
+                <m3:DropdownMenuItem
+                    Click="CloneMenuItem_Click"
+                    Content="克隆"
+                    LeadingIcon="{m3:Symbol ContentCopy}"
+                    Theme="{StaticResource MaterialExpressiveDropdownMenuItemTheme}" />
+            </m3:DropdownMenuGroup>
+            <m3:DropdownMenuGroup>
+                <m3:DropdownMenuItem
+                    x:Name="DeleteMenuItem"
+                    Click="DeleteMenuItem_Click"
+                    Content="删除"
+                    LeadingIcon="{m3:Symbol Delete}"
+                    Theme="{StaticResource MaterialExpressiveDropdownMenuItemTheme}" />
+            </m3:DropdownMenuGroup>
+        </m3:DropdownMenuPopup>
+    </Panel>
+</UserControl>

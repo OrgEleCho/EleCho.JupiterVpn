@@ -1,0 +1,8 @@
+{
+  "server": "vpn.example.com",
+  "port": 10443,
+  "username": "user",
+  "password": "pass",
+  "adapterName": "sslvpn0",
+  "adapterMtu": 1400
+}

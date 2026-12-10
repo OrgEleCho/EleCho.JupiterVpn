@@ -1,0 +1,229 @@
+<UserControl
+    x:Class="EleCho.JupiterVpn.Client.Views.Tabs.SettingsTabView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:EleCho.JupiterVpn.Client.Controls"
+    xmlns:m3="https://github.com/Shirasagi0012/Material3Expressive.Avalonia"
+    xmlns:shapeControls="using:MaterialShapes.Controls"
+    xmlns:shapes="using:MaterialShapes"
+    xmlns:vm="using:EleCho.JupiterVpn.Client.ViewModels"
+    x:DataType="vm:SettingsTabPageViewModel">
+
+    <Border x:Name="Pane" Classes="content-pane settings-pane">
+        <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+            <!--  填满视口, 页面才能自己居中  -->
+            <controls:FillWidthPanel>
+                <StackPanel Classes="settings-page">
+                    <TextBlock
+                        Margin="12,0,0,16"
+                        Classes="page-title"
+                        Text="设置" />
+
+                    <!--  ===== 外观 =====  -->
+                    <TextBlock Classes="section" Text="外观" />
+                    <StackPanel Classes="settings-group">
+                        <m3:SegmentedListItem GroupCount="2" GroupIndex="0">
+                            <m3:SegmentedListItem.Content>
+                                <controls:FillWidthPanel>
+                                    <StackPanel Margin="0,6" Spacing="12">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Classes="setting-title" Text="主题色" />
+                                            <TextBlock
+                                                Grid.Column="1"
+                                                Classes="setting-value"
+                                                Text="{Binding SeedText}" />
+                                        </Grid>
+                                        <ItemsControl ItemsSource="{Binding Seeds}">
+                                            <ItemsControl.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel ItemSpacing="8" LineSpacing="8" />
+                                                </ItemsPanelTemplate>
+                                            </ItemsControl.ItemsPanel>
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate x:DataType="vm:ThemeSeedOption">
+                                                    <!--  受控切换: 只发 CheckedChangeRequested; 选中时从圆形变成圆角方形  -->
+                                                    <m3:IconToggleButton
+                                                        AutomationProperties.Name="{Binding Name}"
+                                                        Background="{Binding Brush}"
+                                                        CheckedChangeRequested="Swatch_CheckedChangeRequested"
+                                                        Foreground="{Binding CheckBrush}"
+                                                        IsChecked="{Binding IsSelected, Mode=OneWay}"
+                                                        Theme="{StaticResource MaterialFilledIconToggleButtonTheme}"
+                                                        ToolTip.Tip="{Binding Name}">
+                                                        <m3:MaterialSymbol
+                                                            Width="20"
+                                                            Height="20"
+                                                            IsVisible="{Binding IsSelected}"
+                                                            Symbol="Check" />
+                                                    </m3:IconToggleButton>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
+                                    </StackPanel>
+                                </controls:FillWidthPanel>
+                            </m3:SegmentedListItem.Content>
+                        </m3:SegmentedListItem>
+
+                        <m3:SegmentedListItem
+                            Content="明暗"
+                            GroupCount="2"
+                            GroupIndex="1">
+                            <m3:SegmentedListItem.LeadingContent>
+                                <m3:MaterialSymbol Classes="row-icon" Symbol="Contrast" />
+                            </m3:SegmentedListItem.LeadingContent>
+                            <m3:SegmentedListItem.TrailingContent>
+                                <!--  M3E 的连接按钮组; 单选由 code-behind 维护  -->
+                                <StackPanel Orientation="Horizontal" Spacing="{m3:Token {x:Static m3:MaterialTokens+Comp+ConnectedButtonGroup.Spacing}}">
+                                    <ToggleButton
+                                        Click="ThemeModeButton_Click"
+                                        Command="{Binding SetThemeModeCommand}"
+                                        CommandParameter="system"
+                                        Content="跟随系统"
+                                        IsChecked="{Binding IsSystemMode, Mode=OneWay}"
+                                        Theme="{StaticResource MaterialConnectedLeadingToggleButtonTheme}" />
+                                    <ToggleButton
+                                        Click="ThemeModeButton_Click"
+                                        Command="{Binding SetThemeModeCommand}"
+                                        CommandParameter="light"
+                                        Content="浅色"
+                                        IsChecked="{Binding IsLightMode, Mode=OneWay}"
+                                        Theme="{StaticResource MaterialConnectedMiddleToggleButtonTheme}" />
+                                    <ToggleButton
+                                        Click="ThemeModeButton_Click"
+                                        Command="{Binding SetThemeModeCommand}"
+                                        CommandParameter="dark"
+                                        Content="深色"
+                                        IsChecked="{Binding IsDarkMode, Mode=OneWay}"
+                                        Theme="{StaticResource MaterialConnectedTrailingToggleButtonTheme}" />
+                                </StackPanel>
+                            </m3:SegmentedListItem.TrailingContent>
+                        </m3:SegmentedListItem>
+                    </StackPanel>
+
+                    <!--  ===== 启动与连接 =====  -->
+                    <TextBlock Classes="section" Text="启动与连接" />
+                    <StackPanel Classes="settings-group">
+                        <!--  整行就是开关: 行管理选中状态, 开关只负责显示, 两者共用交互源  -->
+                        <m3:SegmentedListItem
+                            x:Name="AutoStartRow"
+                            Classes="switch-row"
+                            CheckedChangeRequested="AutoStartRow_CheckedChangeRequested"
+                            Content="开机自启动"
+                            GroupCount="2"
+                            GroupIndex="0"
+                            InteractionMode="MultipleSelection"
+                            IsChecked="{Binding AutoStartEnabled, Mode=OneWay}"
+                            SupportingContent="登录系统时在后台启动 (需要管理员权限). 要自动连接, 请在配置里打开 “启动时自动连接”">
+                            <m3:SegmentedListItem.InteractionSource>
+                                <m3:MaterialInteractionSource />
+                            </m3:SegmentedListItem.InteractionSource>
+                            <m3:SegmentedListItem.LeadingContent>
+                                <m3:MaterialSymbol Classes="row-icon" Symbol="RocketLaunch" />
+                            </m3:SegmentedListItem.LeadingContent>
+                            <m3:SegmentedListItem.TrailingContent>
+                                <m3:SwitchDisplay InteractionSource="{Binding #AutoStartRow.InteractionSource}" IsChecked="{Binding AutoStartEnabled, Mode=OneWay}">
+                                    <m3:SwitchDisplay.ThumbIcon>
+                                        <m3:MaterialSymbol IsVisible="{Binding AutoStartEnabled}" Symbol="Check" />
+                                    </m3:SwitchDisplay.ThumbIcon>
+                                </m3:SwitchDisplay>
+                            </m3:SegmentedListItem.TrailingContent>
+                        </m3:SegmentedListItem>
+                        <m3:SegmentedListItem
+                            x:Name="ReconnectRow"
+                            Classes="switch-row"
+                            CheckedChangeRequested="ReconnectRow_CheckedChangeRequested"
+                            Content="断线自动重连"
+                            GroupCount="2"
+                            GroupIndex="1"
+                            InteractionMode="MultipleSelection"
+                            IsChecked="{Binding AutoReconnectEnabled, Mode=OneWay}"
+                            SupportingContent="连接意外断开时自动重试 (最多 10 次; 配置里可设为无限重连)">
+                            <m3:SegmentedListItem.InteractionSource>
+                                <m3:MaterialInteractionSource />
+                            </m3:SegmentedListItem.InteractionSource>
+                            <m3:SegmentedListItem.LeadingContent>
+                                <m3:MaterialSymbol Classes="row-icon" Symbol="Autorenew" />
+                            </m3:SegmentedListItem.LeadingContent>
+                            <m3:SegmentedListItem.TrailingContent>
+                                <m3:SwitchDisplay InteractionSource="{Binding #ReconnectRow.InteractionSource}" IsChecked="{Binding AutoReconnectEnabled, Mode=OneWay}">
+                                    <m3:SwitchDisplay.ThumbIcon>
+                                        <m3:MaterialSymbol IsVisible="{Binding AutoReconnectEnabled}" Symbol="Check" />
+                                    </m3:SwitchDisplay.ThumbIcon>
+                                </m3:SwitchDisplay>
+                            </m3:SegmentedListItem.TrailingContent>
+                        </m3:SegmentedListItem>
+                        <TextBlock
+                            Margin="16,6,16,0"
+                            Classes="error"
+                            IsVisible="{Binding AutoStartError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                            Text="{Binding AutoStartError}" />
+                    </StackPanel>
+
+                    <!--  ===== WireGuard =====  -->
+                    <TextBlock Classes="section" Text="WireGuard" />
+                    <StackPanel Classes="settings-group">
+                        <m3:SegmentedListItem
+                            Command="{Binding ImportWireGuardConfigCommand}"
+                            Content="导入 .conf 文件"
+                            GroupCount="2"
+                            GroupIndex="0"
+                            InteractionMode="Click"
+                            SupportingContent="把标准 WireGuard 配置文件导入为新配置">
+                            <m3:SegmentedListItem.LeadingContent>
+                                <m3:MaterialSymbol Classes="row-icon" Symbol="FileOpen" />
+                            </m3:SegmentedListItem.LeadingContent>
+                            <m3:SegmentedListItem.TrailingContent>
+                                <m3:MaterialSymbol Classes="row-icon" Symbol="ChevronRight" />
+                            </m3:SegmentedListItem.TrailingContent>
+                        </m3:SegmentedListItem>
+                        <m3:SegmentedListItem
+                            Command="{Binding EditWireGuardRawCommand}"
+                            Content="编辑原始配置"
+                            GroupCount="2"
+                            GroupIndex="1"
+                            InteractionMode="Click"
+                            SupportingContent="以 .conf 文本格式编辑选中的 WireGuard 配置">
+                            <m3:SegmentedListItem.LeadingContent>
+                                <m3:MaterialSymbol Classes="row-icon" Symbol="Code" />
+                            </m3:SegmentedListItem.LeadingContent>
+                            <m3:SegmentedListItem.TrailingContent>
+                                <m3:MaterialSymbol Classes="row-icon" Symbol="ChevronRight" />
+                            </m3:SegmentedListItem.TrailingContent>
+                        </m3:SegmentedListItem>
+                    </StackPanel>
+
+                    <!--  ===== 关于 =====  -->
+                    <TextBlock Classes="section" Text="关于" />
+                    <StackPanel Classes="settings-group">
+                        <m3:SegmentedListItem
+                            Content="JupiterVPN"
+                            GroupCount="2"
+                            GroupIndex="0"
+                            SupportingContent="{Binding VersionText}">
+                            <m3:SegmentedListItem.LeadingContent>
+                                <Panel Width="40" Height="40">
+                                    <shapeControls:MaterialShapeView Background="{StaticResource M3.Primary}" Shape="{x:Static shapes:MaterialShapeCatalog.Cookie9Sided}" />
+                                    <m3:MaterialSymbol
+                                        Width="22"
+                                        Height="22"
+                                        Fill="1"
+                                        Foreground="{StaticResource M3.OnPrimary}"
+                                        Symbol="VpnLock" />
+                                </Panel>
+                            </m3:SegmentedListItem.LeadingContent>
+                        </m3:SegmentedListItem>
+                        <m3:SegmentedListItem
+                            Content="支持的协议"
+                            GroupCount="2"
+                            GroupIndex="1"
+                            SupportingContent="SSLVPN, WireGuard; 托盘常驻, 开机自启动, 配置导入导出">
+                            <m3:SegmentedListItem.LeadingContent>
+                                <m3:MaterialSymbol Classes="row-icon" Symbol="Info" />
+                            </m3:SegmentedListItem.LeadingContent>
+                        </m3:SegmentedListItem>
+                    </StackPanel>
+                </StackPanel>
+            </controls:FillWidthPanel>
+        </ScrollViewer>
+    </Border>
+</UserControl>

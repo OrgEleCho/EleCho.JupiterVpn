@@ -1,0 +1,376 @@
+<UserControl
+    x:Class="EleCho.JupiterVpn.Client.Views.SslVpnProfileDialog"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:m3="https://github.com/Shirasagi0012/Material3Expressive.Avalonia"
+    xmlns:views="using:EleCho.JupiterVpn.Client.Views"
+    xmlns:vm="using:EleCho.JupiterVpn.Client.ViewModels"
+    x:DataType="vm:SslVpnProfileDialogViewModel">
+    <!--  由 MainWindow 放在 dialog-surface 里 (宽 600)  -->
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <TextBlock Classes="dialog-title" Text="{Binding DialogTitle}" />
+
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Classes="dialog-form">
+
+                <!--  ===== 服务器 =====  -->
+                <StackPanel Classes="form-group">
+                    <TextBlock Classes="form-section" Text="服务器" />
+                    <TextBox
+                        Classes="field"
+                        Text="{Binding ProfileName}"
+                        Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                        m3:MaterialTextField.Label="配置名称" />
+                    <Grid Classes="form-row" ColumnDefinitions="*,184">
+                        <TextBox
+                            Classes="field"
+                            PlaceholderText="vpn.example.com"
+                            Text="{Binding Server}"
+                            Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                            m3:MaterialTextField.Label="服务器地址"
+                            m3:MaterialTextField.LeadingIcon="{m3:Symbol Language}" />
+                        <NumericUpDown
+                            Grid.Column="1"
+                            Classes="field"
+                            FormatString="0"
+                            Maximum="65535"
+                            Minimum="1"
+                            Theme="{StaticResource MaterialOutlinedNumericUpDownTheme}"
+                            Value="{Binding Port}"
+                            m3:MaterialTextField.Label="端口" />
+                    </Grid>
+                </StackPanel>
+
+                <!--  ===== 认证 =====  -->
+                <StackPanel Classes="form-group">
+                    <TextBlock Classes="form-section" Text="认证" />
+                    <Grid Classes="form-row" ColumnDefinitions="*,*">
+                        <TextBox
+                            Classes="field"
+                            Text="{Binding Username}"
+                            Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                            m3:MaterialTextField.Label="用户名"
+                            m3:MaterialTextField.LeadingIcon="{m3:Symbol Person}" />
+                        <m3:SecureTextField
+                            Grid.Column="1"
+                            Classes="field"
+                            Text="{Binding Password, Mode=TwoWay}"
+                            Theme="{StaticResource MaterialOutlinedSecureTextFieldTheme}"
+                            m3:MaterialTextField.Label="密码"
+                            m3:MaterialTextField.LeadingIcon="{m3:Symbol Password}" />
+                    </Grid>
+                </StackPanel>
+
+                <!--  ===== 网络 =====  -->
+                <StackPanel Classes="form-group">
+                    <TextBlock Classes="form-section" Text="网络" />
+                    <TextBox
+                        Classes="field"
+                        Text="{Binding AdapterName}"
+                        Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                        m3:MaterialTextField.Label="适配器名称"
+                        m3:MaterialTextField.SupportingText="留空则使用配置名称" />
+                    <Grid Classes="form-row" ColumnDefinitions="*,184">
+                        <ComboBox
+                            Classes="field"
+                            ItemsSource="{Binding NetworkCategoryOptions}"
+                            SelectedItem="{Binding SelectedNetworkCategory}"
+                            Theme="{StaticResource MaterialOutlinedComboBoxTheme}"
+                            m3:MaterialComboBox.Label="网络类别">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Converter={x:Static views:UiConverters.OptionName}}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <NumericUpDown
+                            Grid.Column="1"
+                            Classes="field"
+                            FormatString="0"
+                            Maximum="1500"
+                            Minimum="576"
+                            Theme="{StaticResource MaterialOutlinedNumericUpDownTheme}"
+                            Value="{Binding AdapterMtu}"
+                            m3:MaterialTextField.Label="MTU" />
+                    </Grid>
+                    <Grid Classes="switch-field" ColumnDefinitions="*,Auto">
+                        <StackPanel>
+                            <TextBlock Text="使用 VPN 作为默认网关" />
+                            <TextBlock Classes="sub" Text="所有流量都经过 VPN" />
+                        </StackPanel>
+                        <ToggleSwitch IsChecked="{Binding UseDefaultGateway}" />
+                    </Grid>
+                    <Grid Classes="switch-field" ColumnDefinitions="*,Auto">
+                        <StackPanel>
+                            <TextBlock Text="仅使用手动路由" />
+                            <TextBlock Classes="sub" Text="只添加下面指定的路由, 忽略服务端下发的路由" />
+                        </StackPanel>
+                        <ToggleSwitch IsChecked="{Binding UseManualRoutes}" />
+                    </Grid>
+                    <TextBox
+                        Classes="field mono"
+                        MinHeight="104"
+                        AcceptsReturn="True"
+                        IsEnabled="{Binding UseManualRoutes}"
+                        PlaceholderText="192.0.2.0/24&#x0a;198.51.100.0/24"
+                        Text="{Binding ManualRoutes}"
+                        TextWrapping="NoWrap"
+                        Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                        m3:MaterialTextField.Label="手动路由"
+                        m3:MaterialTextField.SupportingText="IPv4 CIDR, 每行一条; 全隧道填写 0.0.0.0/0" />
+                </StackPanel>
+
+                <!--  ===== 启动 =====  -->
+                <StackPanel Classes="form-group">
+                    <Grid Classes="switch-field" ColumnDefinitions="*,Auto">
+                        <StackPanel>
+                            <TextBlock Text="启动时自动连接" />
+                            <TextBlock Classes="sub" Text="手动打开客户端或开机自启动时, 都会自动连接此配置" />
+                        </StackPanel>
+                        <ToggleSwitch IsChecked="{Binding AutoConnectOnStartup}" />
+                    </Grid>
+                    <Grid Classes="switch-field" ColumnDefinitions="*,Auto">
+                        <StackPanel>
+                            <TextBlock Text="无限重连" />
+                            <TextBlock Classes="sub" Text="断线后一直重试, 不受最大次数限制" />
+                        </StackPanel>
+                        <ToggleSwitch IsChecked="{Binding InfiniteReconnect}" />
+                    </Grid>
+                </StackPanel>
+
+                <!--  ===== 高级: 折叠起来 =====  -->
+                <Expander Classes="form-expander">
+                    <Expander.Header>
+                        <StackPanel Classes="expander-header">
+                            <TextBlock Classes="form-section" Text="连接参数" />
+                            <TextBlock Classes="sub" Text="超时, 心跳, 证书校验和网卡优化" />
+                        </StackPanel>
+                    </Expander.Header>
+                    <StackPanel Margin="0,8,0,0" Classes="form-group">
+                        <Grid Classes="switch-field" ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock Text="验证服务器证书" />
+                            </StackPanel>
+                            <ToggleSwitch IsChecked="{Binding ValidateServerCertificate}" />
+                        </Grid>
+                        <Grid Classes="form-row" ColumnDefinitions="*,*">
+                            <NumericUpDown
+                                Classes="field"
+                                FormatString="0"
+                                Increment="1000"
+                                Maximum="300000"
+                                Minimum="1000"
+                                Theme="{StaticResource MaterialOutlinedNumericUpDownTheme}"
+                                Value="{Binding ConnectTimeout}"
+                                m3:MaterialTextField.Label="连接超时"
+                                m3:MaterialTextField.Suffix="ms" />
+                            <NumericUpDown
+                                Grid.Column="1"
+                                Classes="field"
+                                FormatString="0"
+                                Increment="1000"
+                                Maximum="600000"
+                                Minimum="1000"
+                                Theme="{StaticResource MaterialOutlinedNumericUpDownTheme}"
+                                Value="{Binding HeartbeatInterval}"
+                                m3:MaterialTextField.Label="心跳间隔"
+                                m3:MaterialTextField.Suffix="ms" />
+                        </Grid>
+                        <Grid Classes="form-row" ColumnDefinitions="*,*">
+                            <NumericUpDown
+                                Classes="field"
+                                FormatString="0"
+                                Maximum="1460"
+                                Minimum="0"
+                                Theme="{StaticResource MaterialOutlinedNumericUpDownTheme}"
+                                Value="{Binding TcpMssClamp}"
+                                m3:MaterialTextField.Label="TCP MSS Clamp" />
+                            <NumericUpDown
+                                Grid.Column="1"
+                                Classes="field"
+                                FormatString="0"
+                                Maximum="16"
+                                Minimum="1"
+                                Theme="{StaticResource MaterialOutlinedNumericUpDownTheme}"
+                                Value="{Binding UdpSendWorkers}"
+                                m3:MaterialTextField.Label="UDP 发送线程" />
+                        </Grid>
+                        <Grid Classes="switch-field" ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock Text="禁用网卡 Offload" />
+                                <TextBlock Classes="sub" Text="排查问题或降低抖动时使用" />
+                            </StackPanel>
+                            <ToggleSwitch IsChecked="{Binding DisableAdapterOffloads}" />
+                        </Grid>
+                    </StackPanel>
+                </Expander>
+
+                <Expander Classes="form-expander">
+                    <Expander.Header>
+                        <StackPanel Classes="expander-header">
+                            <TextBlock Classes="form-section" Text="断线检测" />
+                            <TextBlock Classes="sub" Text="主动探测隧道是否还通" />
+                        </StackPanel>
+                    </Expander.Header>
+                    <StackPanel Margin="0,8,0,0" Classes="form-group">
+                        <Grid Classes="switch-field" ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock Text="启用主动探测 (推荐)" />
+                            </StackPanel>
+                            <ToggleSwitch IsChecked="{Binding EnableActiveHealthProbe}" />
+                        </Grid>
+                        <Grid Classes="form-row" ColumnDefinitions="*,*">
+                            <ComboBox
+                                Classes="field"
+                                ItemsSource="{Binding ActiveHealthProbeModes}"
+                                SelectedItem="{Binding ActiveHealthProbeMode}"
+                                Theme="{StaticResource MaterialOutlinedComboBoxTheme}"
+                                m3:MaterialComboBox.Label="探测方式">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={x:Static views:UiConverters.OptionName}}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBox
+                                Grid.Column="1"
+                                Classes="field"
+                                Text="{Binding ActiveHealthProbeTargetIp}"
+                                Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                                m3:MaterialTextField.Label="目标 IP"
+                                m3:MaterialTextField.SupportingText="留空则使用下发的网关" />
+                        </Grid>
+                        <Grid Classes="form-row" ColumnDefinitions="*,*">
+                            <NumericUpDown
+                                Classes="field"
+                                FormatString="0"
+                                Increment="100"
+                                Maximum="30000"
+                                Minimum="200"
+                                Theme="{StaticResource MaterialOutlinedNumericUpDownTheme}"
+                                Value="{Binding ActiveHealthProbeTimeoutMs}"
+                                m3:MaterialTextField.Label="超时"
+                                m3:MaterialTextField.Suffix="ms" />
+                            <NumericUpDown
+                                Grid.Column="1"
+                                Classes="field"
+                                FormatString="0"
+                                Maximum="20"
+                                Minimum="1"
+                                Theme="{StaticResource MaterialOutlinedNumericUpDownTheme}"
+                                Value="{Binding ActiveHealthProbeFailThreshold}"
+                                m3:MaterialTextField.Label="失败阈值"
+                                m3:MaterialTextField.Suffix="次" />
+                        </Grid>
+                    </StackPanel>
+                </Expander>
+
+                <Expander Classes="form-expander">
+                    <Expander.Header>
+                        <StackPanel Classes="expander-header">
+                            <TextBlock Classes="form-section" Text="控制通道 TCP KeepAlive" />
+                            <TextBlock Classes="sub" Text="保持控制连接不被中间设备断开" />
+                        </StackPanel>
+                    </Expander.Header>
+                    <StackPanel Margin="0,8,0,0" Classes="form-group">
+                        <Grid Classes="switch-field" ColumnDefinitions="*,Auto">
+                            <StackPanel>
+                                <TextBlock Text="启用 KeepAlive" />
+                            </StackPanel>
+                            <ToggleSwitch IsChecked="{Binding EnableTcpKeepAlive}" />
+                        </Grid>
+                        <Grid Classes="form-row" ColumnDefinitions="*,*,*">
+                            <NumericUpDown
+                                Classes="field"
+                                FormatString="0"
+                                Increment="1000"
+                                Maximum="600000"
+                                Minimum="1000"
+                                Theme="{StaticResource MaterialOutlinedNumericUpDownTheme}"
+                                Value="{Binding TcpKeepAliveTimeMs}"
+                                m3:MaterialTextField.Label="空闲"
+                                m3:MaterialTextField.Suffix="ms" />
+                            <NumericUpDown
+                                Grid.Column="1"
+                                Classes="field"
+                                FormatString="0"
+                                Increment="500"
+                                Maximum="600000"
+                                Minimum="500"
+                                Theme="{StaticResource MaterialOutlinedNumericUpDownTheme}"
+                                Value="{Binding TcpKeepAliveIntervalMs}"
+                                m3:MaterialTextField.Label="间隔"
+                                m3:MaterialTextField.Suffix="ms" />
+                            <NumericUpDown
+                                Grid.Column="2"
+                                Classes="field"
+                                FormatString="0"
+                                Maximum="20"
+                                Minimum="1"
+                                Theme="{StaticResource MaterialOutlinedNumericUpDownTheme}"
+                                Value="{Binding TcpKeepAliveRetryCount}"
+                                m3:MaterialTextField.Label="重试次数" />
+                        </Grid>
+                    </StackPanel>
+                </Expander>
+
+                <Expander Classes="form-expander">
+                    <Expander.Header>
+                        <StackPanel Classes="expander-header">
+                            <TextBlock Classes="form-section" Text="协议兼容" />
+                            <TextBlock Classes="sub" Text="少数服务器需要调整, 一般保持默认" />
+                        </StackPanel>
+                    </Expander.Header>
+                    <Grid
+                        Margin="0,8,0,0"
+                        Classes="form-row"
+                        ColumnDefinitions="*,*,*">
+                        <NumericUpDown
+                            Classes="field"
+                            FormatString="0"
+                            Maximum="8"
+                            Minimum="0"
+                            Theme="{StaticResource MaterialOutlinedNumericUpDownTheme}"
+                            Value="{Binding TunnelMode}"
+                            m3:MaterialTextField.Label="TunnelMode" />
+                        <NumericUpDown
+                            Grid.Column="1"
+                            Classes="field"
+                            FormatString="0"
+                            Maximum="8"
+                            Minimum="0"
+                            Theme="{StaticResource MaterialOutlinedNumericUpDownTheme}"
+                            Value="{Binding RouteCoverType}"
+                            m3:MaterialTextField.Label="RouteCoverType" />
+                        <NumericUpDown
+                            Grid.Column="2"
+                            Classes="field"
+                            FormatString="0"
+                            Maximum="16"
+                            Minimum="0"
+                            Theme="{StaticResource MaterialOutlinedNumericUpDownTheme}"
+                            Value="{Binding GmAlgorithmSel}"
+                            m3:MaterialTextField.Label="GmAlgorithmSel" />
+                    </Grid>
+                </Expander>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid
+            Grid.Row="2"
+            Classes="dialog-footer"
+            ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="1" Classes="dialog-actions">
+                <Button
+                    Command="{Binding CancelCommand}"
+                    Content="取消"
+                    Theme="{StaticResource MaterialTextButtonTheme}" />
+                <Button
+                    Command="{Binding ConfirmCommand}"
+                    Content="保存"
+                    m3:MaterialButton.Icon="{m3:Symbol Check}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

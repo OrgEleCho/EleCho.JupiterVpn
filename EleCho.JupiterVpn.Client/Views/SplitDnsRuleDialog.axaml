@@ -1,0 +1,83 @@
+<UserControl
+    x:Class="EleCho.JupiterVpn.Client.Views.SplitDnsRuleDialog"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:m3="https://github.com/Shirasagi0012/Material3Expressive.Avalonia"
+    xmlns:vm="using:EleCho.JupiterVpn.Client.ViewModels"
+    x:DataType="vm:SplitDnsRuleDialogViewModel">
+    <!--  由 MainWindow 放在 dialog-surface 里 (宽 560)  -->
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <TextBlock Classes="dialog-title" Text="{Binding Title}" />
+
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel
+                x:Name="DialogForm"
+                Classes="dialog-form"
+                IsEnabled="{Binding !IsBusy}"
+                Spacing="16">
+                <TextBox
+                    x:Name="NamespaceInput"
+                    MinHeight="128"
+                    AcceptsReturn="True"
+                    Classes="field mono"
+                    PlaceholderText=".example.com"
+                    Text="{Binding NamespaceText}"
+                    TextWrapping="NoWrap"
+                    Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                    m3:MaterialTextField.Label="域名 / 后缀"
+                    m3:MaterialTextField.SupportingText="每行一条; 以 . 开头匹配域后缀, 例如 .example.com" />
+                <TextBox
+                    x:Name="DnsServersInput"
+                    Classes="field mono"
+                    PlaceholderText="192.0.2.53, 198.51.100.53"
+                    Text="{Binding DnsServersText}"
+                    Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                    m3:MaterialTextField.Label="DNS 服务器"
+                    m3:MaterialTextField.LeadingIcon="{m3:Symbol Dns}" />
+                <TextBox
+                    x:Name="DisplayNameInput"
+                    Classes="field"
+                    Text="{Binding DisplayName}"
+                    Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                    m3:MaterialTextField.Label="名称"
+                    m3:MaterialTextField.SupportingText="可选" />
+                <TextBox
+                    x:Name="CommentInput"
+                    MinHeight="80"
+                    AcceptsReturn="True"
+                    Classes="field"
+                    Text="{Binding Comment}"
+                    TextWrapping="Wrap"
+                    Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                    m3:MaterialTextField.Label="备注"
+                    m3:MaterialTextField.SupportingText="可选" />
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid
+            x:Name="DialogActions"
+            Grid.Row="2"
+            Classes="dialog-footer"
+            ColumnDefinitions="*,Auto"
+            ColumnSpacing="16">
+            <TextBlock
+                VerticalAlignment="Center"
+                Classes="error"
+                MaxLines="3"
+                Text="{Binding ErrorMessage}"
+                TextTrimming="CharacterEllipsis"
+                ToolTip.Tip="{Binding ErrorMessage}" />
+            <StackPanel Grid.Column="1" Classes="dialog-actions">
+                <Button
+                    Command="{Binding CancelCommand}"
+                    Content="取消"
+                    Theme="{StaticResource MaterialTextButtonTheme}" />
+                <Button
+                    Command="{Binding SaveCommand}"
+                    Content="保存"
+                    m3:MaterialButton.Icon="{m3:Symbol Check}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

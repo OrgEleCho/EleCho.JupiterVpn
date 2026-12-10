@@ -1,0 +1,79 @@
+<UserControl
+    x:Class="EleCho.JupiterVpn.Client.Views.Tabs.DiagnosticsTabView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ca="https://github.com/Shirasagi0012/ComposeAnimation"
+    xmlns:m3="https://github.com/Shirasagi0012/Material3Expressive.Avalonia"
+    xmlns:shapeControls="using:MaterialShapes.Controls"
+    xmlns:shapes="using:MaterialShapes"
+    xmlns:vm="using:EleCho.JupiterVpn.Client.ViewModels"
+    x:DataType="vm:DiagnosticsTabPageViewModel">
+
+    <Border Classes="content-pane">
+        <Grid RowDefinitions="Auto,*">
+            <Grid Classes="page-header" ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="4">
+                    <TextBlock Classes="page-title" Text="诊断" />
+                    <TextBlock Classes="page-lead" Text="收集版本, 网卡, 路由和 DNS 信息, 用于排查连接问题" />
+                </StackPanel>
+                <StackPanel
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <TextBlock
+                        Margin="0,0,8,0"
+                        VerticalAlignment="Center"
+                        Classes="label"
+                        Text="{Binding DiagnosticsStatus}" />
+                    <m3:IconButton
+                        AutomationProperties.Name="复制到剪贴板"
+                        Command="{Binding CopyDiagnosticsCommand}"
+                        Symbol="ContentCopy"
+                        ToolTip.Tip="复制到剪贴板" />
+                    <m3:IconButton
+                        AutomationProperties.Name="导出到文件"
+                        Command="{Binding ExportDiagnosticsCommand}"
+                        Symbol="Download"
+                        ToolTip.Tip="导出到文件" />
+                    <Button
+                        Command="{Binding RefreshDiagnosticsCommand}"
+                        Content="收集"
+                        m3:MaterialButton.Icon="{m3:Symbol Refresh}" />
+                </StackPanel>
+            </Grid>
+
+            <Panel Grid.Row="1">
+                <ca:AnimatedVisibility Classes="state" Visible="{Binding DiagnosticsText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <Border Margin="24,0,24,24" Classes="output-area">
+                        <ScrollViewer HorizontalScrollBarVisibility="Auto">
+                            <SelectableTextBlock
+                                Classes="output-text"
+                                Text="{Binding DiagnosticsText}"
+                                TextWrapping="NoWrap" />
+                        </ScrollViewer>
+                    </Border>
+                </ca:AnimatedVisibility>
+
+                <ca:AnimatedVisibility Classes="state" Visible="{Binding DiagnosticsText, Converter={x:Static StringConverters.IsNullOrEmpty}}">
+                    <StackPanel Margin="0,0,0,64" Classes="empty-state">
+                        <Panel
+                            Width="104"
+                            Height="104"
+                            HorizontalAlignment="Center">
+                            <shapeControls:MaterialShapeView Background="{StaticResource M3.TertiaryContainer}" Shape="{x:Static shapes:MaterialShapeCatalog.Clover8Leaf}" />
+                            <m3:MaterialSymbol
+                                Width="44"
+                                Height="44"
+                                Fill="1"
+                                Foreground="{StaticResource M3.OnTertiaryContainer}"
+                                Symbol="Stethoscope" />
+                        </Panel>
+                        <TextBlock Classes="title" Text="还没有诊断信息" />
+                        <TextBlock Classes="page-lead" Text="点 “收集” 生成一份诊断报告, 可以复制或导出给技术支持" />
+                    </StackPanel>
+                </ca:AnimatedVisibility>
+            </Panel>
+        </Grid>
+    </Border>
+</UserControl>

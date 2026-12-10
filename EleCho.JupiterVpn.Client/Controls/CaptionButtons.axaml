@@ -1,0 +1,31 @@
+<UserControl
+    x:Class="EleCho.JupiterVpn.Client.Controls.CaptionButtons"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!--  自绘标题栏的窗口用的最小化, 最大化和关闭按钮  -->
+    <StackPanel VerticalAlignment="Stretch" Orientation="Horizontal">
+        <Button
+            x:Name="MinimizeButton"
+            Classes="caption"
+            Click="OnMinimizeClick"
+            ToolTip.Tip="最小化"
+            WindowDecorationProperties.ElementRole="MinimizeButton">
+            <Path Data="M0,5 L10,5" />
+        </Button>
+        <Button
+            x:Name="MaximizeButton"
+            Classes="caption"
+            Click="OnMaximizeClick"
+            ToolTip.Tip="最大化"
+            WindowDecorationProperties.ElementRole="MaximizeButton">
+            <Path x:Name="MaximizeGlyph" Data="M0.5,0.5 H9.5 V9.5 H0.5 Z" />
+        </Button>
+        <Button
+            Classes="caption close"
+            Click="OnCloseClick"
+            ToolTip.Tip="关闭"
+            WindowDecorationProperties.ElementRole="CloseButton">
+            <Path Data="M0,0 L10,10 M10,0 L0,10" />
+        </Button>
+    </StackPanel>
+</UserControl>

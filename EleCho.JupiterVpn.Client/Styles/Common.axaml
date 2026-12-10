@@ -1,0 +1,173 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ca="https://github.com/Shirasagi0012/ComposeAnimation"
+    xmlns:m3="https://github.com/Shirasagi0012/Material3Expressive.Avalonia">
+    <!--  各页面共用的部件. 颜色只用 token 画刷, 浅色, 深色和自定义主题色都适用  -->
+
+    <!--  ===== 文字角色 =====  -->
+    <Style Selector="TextBlock.page-title">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography HeadlineSmall}" />
+        <Setter Property="Foreground" Value="{StaticResource M3.OnSurface}" />
+    </Style>
+    <Style Selector="TextBlock.page-lead">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography BodyMedium}" />
+        <Setter Property="Foreground" Value="{StaticResource M3.OnSurfaceVariant}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.section">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography TitleSmallEmphasized}" />
+        <Setter Property="Foreground" Value="{StaticResource M3.Primary}" />
+        <Setter Property="Margin" Value="16,8,16,0" />
+    </Style>
+    <Style Selector="TextBlock.title">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography TitleMedium}" />
+        <Setter Property="Foreground" Value="{StaticResource M3.OnSurface}" />
+    </Style>
+    <Style Selector="TextBlock.body">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography BodyMedium}" />
+        <Setter Property="Foreground" Value="{StaticResource M3.OnSurface}" />
+    </Style>
+    <Style Selector="TextBlock.sub">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography BodySmall}" />
+        <Setter Property="Foreground" Value="{StaticResource M3.OnSurfaceVariant}" />
+    </Style>
+    <Style Selector="TextBlock.label">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography LabelMedium}" />
+        <Setter Property="Foreground" Value="{StaticResource M3.OnSurfaceVariant}" />
+    </Style>
+    <Style Selector="TextBlock.error">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography BodySmall}" />
+        <Setter Property="Foreground" Value="{StaticResource M3.Error}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <!--  ===== 表面 =====  -->
+    <!--  每个页面所在的圆角内容面板, 左上角大圆角, 露出带底色的窗口  -->
+    <Style Selector="Border.content-pane">
+        <Setter Property="CornerRadius" Value="{StaticResource M3.Shape.ExtraLargeTopStart}" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Background" Value="{StaticResource M3.Surface}" />
+    </Style>
+    <Style Selector="Border.card">
+        <Setter Property="CornerRadius" Value="{StaticResource M3.Shape.ExtraLarge}" />
+        <Setter Property="Padding" Value="20" />
+        <Setter Property="Background" Value="{StaticResource M3.SurfaceContainerLow}" />
+    </Style>
+    <!--  只读的大段文字 (日志, 诊断)  -->
+    <Style Selector="Border.output-area">
+        <Setter Property="CornerRadius" Value="{StaticResource M3.Shape.ExtraLarge}" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Background" Value="{StaticResource M3.SurfaceContainerLow}" />
+        <!--  滚动条贴边会被 28px 圆角切掉, 至少要内缩 28×(1-1/√2)≈8.2px  -->
+        <Setter Property="Padding" Value="10" />
+    </Style>
+    <Style Selector="SelectableTextBlock.output-text">
+        <Setter Property="FontFamily" Value="{StaticResource MonospaceFontFamily}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="LineHeight" Value="20" />
+        <Setter Property="Foreground" Value="{StaticResource M3.OnSurface}" />
+        <Setter Property="SelectionBrush" Value="{StaticResource M3.PrimaryContainer}" />
+        <Setter Property="SelectionForegroundBrush" Value="{StaticResource M3.OnPrimaryContainer}" />
+        <!--  加上 output-area 的 10px, 文字离边框仍是 20,16  -->
+        <Setter Property="Padding" Value="10,6" />
+    </Style>
+
+    <!--  页面顶部: 大标题 + 说明, 右边放本页的操作  -->
+    <Style Selector="Grid.page-header">
+        <Setter Property="Margin" Value="28,20,24,16" />
+        <Setter Property="MinHeight" Value="56" />
+    </Style>
+
+    <!--  ===== 窗口内对话框 (MainWindow 把每个对话框视图包在 dialog-surface 里)  =====  -->
+    <Style Selector="Border.dialog-surface">
+        <Setter Property="CornerRadius" Value="{StaticResource M3.Shape.ExtraLarge}" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Background" Value="{StaticResource M3.SurfaceContainerHigh}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource M3.OnSurface}" />
+    </Style>
+    <Style Selector="TextBlock.dialog-title">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography HeadlineSmall}" />
+        <Setter Property="Foreground" Value="{StaticResource M3.OnSurface}" />
+    </Style>
+    <Style Selector="StackPanel.dialog-actions">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="Spacing" Value="8" />
+    </Style>
+
+    <!--  ===== 输入框 =====  -->
+    <!--
+        输入框都用库的描边主题, 这里只加底色和圆角. 不要在样式里设 BorderBrush 或 LabelPosition:
+        描边和标签都随聚焦/悬停/错误状态由库做动画, 样式里的值会盖掉这些状态
+    -->
+    <Style Selector="TextBox.field, NumericUpDown.field, ComboBox.field, m3|SecureTextField.field">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="TextBox.field, ComboBox.field, m3|SecureTextField.field">
+        <Setter Property="Background" Value="{StaticResource M3.SurfaceContainerHighest}" />
+        <Setter Property="CornerRadius" Value="{StaticResource M3.Shape.Large}" />
+    </Style>
+    <Style Selector="NumericUpDown.field /template/ TextBox">
+        <Setter Property="Background" Value="{StaticResource M3.SurfaceContainerHighest}" />
+        <Setter Property="CornerRadius" Value="{StaticResource M3.Shape.Large}" />
+    </Style>
+    <Style Selector="TextBox.mono">
+        <Setter Property="FontFamily" Value="{StaticResource MonospaceFontFamily}" />
+    </Style>
+
+    <!--  页面状态 (空状态, 有数据, 加载中) 之间切换: 进入时淡入并从 0.94 放大, 离开时淡出  -->
+    <Style Selector="ca|AnimatedVisibility.state">
+        <Setter Property="Enter">
+            <ca:EnterTransitionGroup>
+                <ca:FadeIn />
+                <ca:ScaleIn InitialScale="0.94" />
+            </ca:EnterTransitionGroup>
+        </Setter>
+        <Setter Property="Exit">
+            <ca:FadeOut />
+        </Setter>
+    </Style>
+
+    <!--  ===== 空状态 =====  -->
+    <Style Selector="StackPanel.empty-state">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="MaxWidth" Value="420" />
+        <Setter Property="Spacing" Value="12" />
+    </Style>
+    <Style Selector="StackPanel.empty-state > TextBlock.title">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography TitleLarge}" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.empty-state > TextBlock.page-lead">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="TextAlignment" Value="Center" />
+    </Style>
+
+    <!--  小的状态标签  -->
+    <Style Selector="Border.chip">
+        <Setter Property="CornerRadius" Value="{StaticResource M3.Shape.Small}" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Background" Value="{StaticResource M3.SecondaryContainer}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource M3.OnSecondaryContainer}" />
+    </Style>
+    <Style Selector="Border.chip TextBlock">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography LabelMedium}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.chip m3|MaterialSymbol">
+        <Setter Property="Width" Value="14" />
+        <Setter Property="Height" Value="14" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!--  提示框文字可换行  -->
+    <Style Selector="ToolTip">
+        <Setter Property="MaxWidth" Value="360" />
+    </Style>
+</Styles>

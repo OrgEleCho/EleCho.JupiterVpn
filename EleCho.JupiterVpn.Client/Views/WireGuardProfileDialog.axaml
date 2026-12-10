@@ -1,0 +1,187 @@
+<UserControl
+    x:Class="EleCho.JupiterVpn.Client.Views.WireGuardProfileDialog"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:m3="https://github.com/Shirasagi0012/Material3Expressive.Avalonia"
+    xmlns:views="using:EleCho.JupiterVpn.Client.Views"
+    xmlns:vm="using:EleCho.JupiterVpn.Client.ViewModels"
+    x:DataType="vm:WireGuardProfileDialogViewModel">
+    <!--  由 MainWindow 放在 dialog-surface 里 (宽 600)  -->
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <TextBlock Classes="dialog-title" Text="{Binding DialogTitle}" />
+
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Classes="dialog-form">
+
+                <!--  ===== 本机 =====  -->
+                <StackPanel Classes="form-group">
+                    <TextBlock Classes="form-section" Text="本机" />
+                    <TextBox
+                        Classes="field"
+                        Text="{Binding ProfileName}"
+                        Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                        m3:MaterialTextField.Label="配置名称" />
+                    <Grid Classes="form-row" ColumnDefinitions="*,*">
+                        <TextBox
+                            Classes="field"
+                            PlaceholderText="10.0.0.2/24"
+                            Text="{Binding Address}"
+                            Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                            m3:MaterialTextField.Label="本机地址" />
+                        <TextBox
+                            Grid.Column="1"
+                            Classes="field"
+                            Text="{Binding AdapterName}"
+                            Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                            m3:MaterialTextField.Label="适配器名称"
+                            m3:MaterialTextField.SupportingText="留空则使用配置名称" />
+                    </Grid>
+                    <TextBox
+                        Classes="field mono"
+                        PlaceholderText="Base64"
+                        Text="{Binding PrivateKey}"
+                        Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                        m3:MaterialTextField.Label="私钥"
+                        m3:MaterialTextField.LeadingIcon="{m3:Symbol Key}" />
+                </StackPanel>
+
+                <!--  ===== 对端 =====  -->
+                <StackPanel Classes="form-group">
+                    <TextBlock Classes="form-section" Text="服务器" />
+                    <Grid Classes="form-row" ColumnDefinitions="*,184">
+                        <TextBox
+                            Classes="field"
+                            PlaceholderText="wg.example.com"
+                            Text="{Binding ServerEndpoint}"
+                            Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                            m3:MaterialTextField.Label="服务器地址"
+                            m3:MaterialTextField.LeadingIcon="{m3:Symbol Language}" />
+                        <NumericUpDown
+                            Grid.Column="1"
+                            Classes="field"
+                            FormatString="0"
+                            Maximum="65535"
+                            Minimum="1"
+                            Theme="{StaticResource MaterialOutlinedNumericUpDownTheme}"
+                            Value="{Binding ServerPort}"
+                            m3:MaterialTextField.Label="端口" />
+                    </Grid>
+                    <TextBox
+                        Classes="field mono"
+                        PlaceholderText="Base64"
+                        Text="{Binding ServerPublicKey}"
+                        Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                        m3:MaterialTextField.Label="服务器公钥" />
+                    <TextBox
+                        Classes="field mono"
+                        PlaceholderText="Base64"
+                        Text="{Binding PresharedKey}"
+                        Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                        m3:MaterialTextField.Label="预共享密钥"
+                        m3:MaterialTextField.SupportingText="可选" />
+                    <Grid Classes="form-row" ColumnDefinitions="*,184">
+                        <TextBox
+                            Classes="field"
+                            PlaceholderText="0.0.0.0/0"
+                            Text="{Binding AllowedIPs}"
+                            Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                            m3:MaterialTextField.Label="Allowed IPs"
+                            m3:MaterialTextField.SupportingText="经过隧道的网段, 逗号分隔" />
+                        <NumericUpDown
+                            Grid.Column="1"
+                            Classes="field"
+                            FormatString="0"
+                            Maximum="300"
+                            Minimum="0"
+                            Theme="{StaticResource MaterialOutlinedNumericUpDownTheme}"
+                            Value="{Binding PersistentKeepalive}"
+                            m3:MaterialTextField.Label="心跳间隔"
+                            m3:MaterialTextField.Suffix="秒" />
+                    </Grid>
+                    <TextBox
+                        Classes="field"
+                        PlaceholderText="8.8.8.8, 1.1.1.1, lan"
+                        Text="{Binding Dns}"
+                        Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                        m3:MaterialTextField.Label="DNS"
+                        m3:MaterialTextField.SupportingText="可选; DNS 服务器 IP 和搜索域 (如 lan, example.com)" />
+                </StackPanel>
+
+                <!--  ===== 启动 =====  -->
+                <StackPanel Classes="form-group">
+                    <Grid Classes="switch-field" ColumnDefinitions="*,Auto">
+                        <StackPanel>
+                            <TextBlock Text="启动时自动连接" />
+                            <TextBlock Classes="sub" Text="手动打开客户端或开机自启动时, 都会自动连接此配置" />
+                        </StackPanel>
+                        <ToggleSwitch IsChecked="{Binding AutoConnectOnStartup}" />
+                    </Grid>
+                    <Grid Classes="switch-field" ColumnDefinitions="*,Auto">
+                        <StackPanel>
+                            <TextBlock Text="无限重连" />
+                            <TextBlock Classes="sub" Text="断线后一直重试, 不受最大次数限制" />
+                        </StackPanel>
+                        <ToggleSwitch IsChecked="{Binding InfiniteReconnect}" />
+                    </Grid>
+                </StackPanel>
+
+                <!--  ===== 高级 =====  -->
+                <Expander Classes="form-expander">
+                    <Expander.Header>
+                        <StackPanel Classes="expander-header">
+                            <TextBlock Classes="form-section" Text="网络与 MTU" />
+                            <TextBlock Classes="sub" Text="网络类别和隧道 MTU" />
+                        </StackPanel>
+                    </Expander.Header>
+                    <StackPanel Margin="0,8,0,0" Classes="form-group">
+                        <Grid Classes="form-row" ColumnDefinitions="*,184">
+                            <ComboBox
+                                Classes="field"
+                                ItemsSource="{Binding NetworkCategoryOptions}"
+                                SelectedItem="{Binding SelectedNetworkCategory}"
+                                Theme="{StaticResource MaterialOutlinedComboBoxTheme}"
+                                m3:MaterialComboBox.Label="网络类别">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding Converter={x:Static views:UiConverters.OptionName}}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <NumericUpDown
+                                Grid.Column="1"
+                                Classes="field"
+                                FormatString="0"
+                                Maximum="65535"
+                                Minimum="0"
+                                Theme="{StaticResource MaterialOutlinedNumericUpDownTheme}"
+                                Value="{Binding Mtu}"
+                                m3:MaterialTextField.Label="MTU" />
+                        </Grid>
+                        <TextBlock
+                            Classes="sub"
+                            Text="MTU 填 0 为自动 (1420); 手动设置范围 576-65535, IPv6 需 ≥ 1280"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Expander>
+
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid
+            Grid.Row="2"
+            Classes="dialog-footer"
+            ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="1" Classes="dialog-actions">
+                <Button
+                    Command="{Binding CancelCommand}"
+                    Content="取消"
+                    Theme="{StaticResource MaterialTextButtonTheme}" />
+                <Button
+                    Command="{Binding ConfirmCommand}"
+                    Content="保存"
+                    m3:MaterialButton.Icon="{m3:Symbol Check}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

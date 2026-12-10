@@ -1,0 +1,17 @@
+<Solution>
+  <!-- Core Libraries -->
+  <Folder Name="/Core/">
+    <Project Path="EleCho.JupiterVpn.SslVpn.Core/EleCho.JupiterVpn.SslVpn.Core.csproj" />
+    <Project Path="EleCho.JupiterVpn.WireGuard.Core/EleCho.JupiterVpn.WireGuard.Core.csproj" />
+  </Folder>
+
+  <!-- GUI Client -->
+  <Folder Name="/Client/">
+    <Project Path="EleCho.JupiterVpn.Client/EleCho.JupiterVpn.Client.csproj" />
+  </Folder>
+
+  <!-- CLI Tools -->
+  <Folder Name="/CLI/">
+    <Project Path="EleCho.JupiterVpn.SslVpn.Cli/EleCho.JupiterVpn.SslVpn.Cli.csproj" />
+  </Folder>
+</Solution>

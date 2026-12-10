@@ -1,0 +1,89 @@
+<Application
+    x:Class="EleCho.JupiterVpn.Client.App"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:m3="https://github.com/Shirasagi0012/Material3Expressive.Avalonia"
+    xmlns:theme="using:EleCho.JupiterVpn.Client.Services.Theme"
+    Name="JupiterVPN"
+    RequestedThemeVariant="Default">
+    <!--  默认跟随系统; ThemeService 按设置切换明暗和种子色  -->
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!--  紧凑密度: 桌面上用 M3 的紧凑尺寸; 本程序的调整 (导航轨收窄) 后加, 优先  -->
+                <m3:MaterialResource>
+                    <m3:ColorScheme Seed="#4A9EFF" Variant="Vibrant" />
+                    <m3:CompactDensityTokenSource />
+                    <theme:AppTokenSource />
+                </m3:MaterialResource>
+            </ResourceDictionary.MergedDictionaries>
+
+            <!--  M3 形状刻度. 形状不随主题变, 用 StaticResource 引用  -->
+            <CornerRadius x:Key="M3.Shape.ExtraSmall">4</CornerRadius>
+            <CornerRadius x:Key="M3.Shape.Small">8</CornerRadius>
+            <CornerRadius x:Key="M3.Shape.Medium">12</CornerRadius>
+            <CornerRadius x:Key="M3.Shape.Large">16</CornerRadius>
+            <CornerRadius x:Key="M3.Shape.LargeIncreased">20</CornerRadius>
+            <CornerRadius x:Key="M3.Shape.ExtraLarge">28</CornerRadius>
+            <CornerRadius x:Key="M3.Shape.ExtraLargeTopStart">28,0,0,0</CornerRadius>
+            <CornerRadius x:Key="M3.Shape.ExtraLargeIncreased">32</CornerRadius>
+            <CornerRadius x:Key="M3.Shape.ExtraExtraLarge">48</CornerRadius>
+            <CornerRadius x:Key="M3.Shape.Full">999</CornerRadius>
+
+            <FontFamily x:Key="MonospaceFontFamily">Cascadia Mono, Cascadia Code, Consolas, Microsoft YaHei UI, monospace</FontFamily>
+
+            <!--  共享的 M3 颜色画刷, 颜色由 Services/Theme/M3Palette.cs 按当前主题填写  -->
+            <SolidColorBrush x:Key="M3.Primary" />
+            <SolidColorBrush x:Key="M3.OnPrimary" />
+            <SolidColorBrush x:Key="M3.PrimaryContainer" />
+            <SolidColorBrush x:Key="M3.OnPrimaryContainer" />
+            <SolidColorBrush x:Key="M3.PrimarySelection" Opacity="0.3" />
+            <SolidColorBrush x:Key="M3.Secondary" />
+            <SolidColorBrush x:Key="M3.OnSecondary" />
+            <SolidColorBrush x:Key="M3.SecondaryContainer" />
+            <SolidColorBrush x:Key="M3.OnSecondaryContainer" />
+            <SolidColorBrush x:Key="M3.Tertiary" />
+            <SolidColorBrush x:Key="M3.OnTertiary" />
+            <SolidColorBrush x:Key="M3.TertiaryContainer" />
+            <SolidColorBrush x:Key="M3.OnTertiaryContainer" />
+            <SolidColorBrush x:Key="M3.Error" />
+            <SolidColorBrush x:Key="M3.OnError" />
+            <SolidColorBrush x:Key="M3.ErrorContainer" />
+            <SolidColorBrush x:Key="M3.OnErrorContainer" />
+            <SolidColorBrush x:Key="M3.Surface" />
+            <SolidColorBrush x:Key="M3.SurfaceBright" />
+            <SolidColorBrush x:Key="M3.SurfaceContainerLowest" />
+            <SolidColorBrush x:Key="M3.SurfaceContainerLow" />
+            <SolidColorBrush x:Key="M3.SurfaceContainer" />
+            <SolidColorBrush x:Key="M3.SurfaceContainerHigh" />
+            <SolidColorBrush x:Key="M3.SurfaceContainerHighest" />
+            <SolidColorBrush x:Key="M3.OnSurface" />
+            <SolidColorBrush x:Key="M3.OnSurfaceVariant" />
+            <SolidColorBrush x:Key="M3.Outline" />
+            <SolidColorBrush x:Key="M3.OutlineVariant" />
+            <SolidColorBrush x:Key="M3.Scrim" />
+
+            <!--  窗口自己绘制整个标题栏 (标题栏按钮带有窗口装饰角色)  -->
+            <ControlTheme x:Key="{x:Type WindowDrawnDecorations}" TargetType="WindowDrawnDecorations">
+                <Setter Property="DefaultTitleBarHeight" Value="48" />
+                <Setter Property="DefaultFrameThickness" Value="0" />
+                <Setter Property="DefaultShadowThickness" Value="0" />
+                <Setter Property="Template">
+                    <WindowDrawnDecorationsTemplate>
+                        <WindowDrawnDecorationsContent />
+                    </WindowDrawnDecorationsTemplate>
+                </Setter>
+            </ControlTheme>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <m3:MaterialTheme />
+        <StyleInclude Source="/Styles/Common.axaml" />
+        <StyleInclude Source="/Styles/Shell.axaml" />
+        <StyleInclude Source="/Styles/Connection.axaml" />
+        <StyleInclude Source="/Styles/Pages.axaml" />
+        <StyleInclude Source="/Styles/Dialogs.axaml" />
+    </Application.Styles>
+</Application>

@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    NativeAOT 跨操作系统编译（Windows → macOS/Linux），用 Zig 作为链接器与 sysroot。
+    在 Windows 上发布 win-* 时不介入（仍用 MSVC）。https://github.com/slang25/AotAnywhere
+  -->
+  <Sdk Name="StuDev.AotAnywhere" Version="1.1.0" />
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\logo.ico</ApplicationIcon>
+    <AssemblyName>JupiterVpn</AssemblyName>
+    <CETCompat>false</CETCompat>
+    <UseOptimizedPublish>false</UseOptimizedPublish>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\logo.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Avalonia -->
+    <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />
+    <PackageReference Include="Avalonia.Desktop" Version="$(AvaloniaVersion)" />
+    <PackageReference Condition="'$(Configuration)' == 'Debug'" Include="AvaloniaUI.DiagnosticsSupport" Version="$(AvaloniaDiagnosticsSupportVersion)" />
+
+    <!-- MVVM -->
+    <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.3" />
+
+    <!-- Hosting & DI -->
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="$(HostingVersion)" />
+
+    <!-- Logging -->
+    <PackageReference Include="Serilog" Version="$(SerilogVersion)" />
+    <PackageReference Include="Serilog.Extensions.Hosting" Version="9.0.0" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.0.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
+
+    <!-- UI: Material 3 Expressive -->
+    <PackageReference Include="Shirasagi0012.Material3Expressive.Avalonia" Version="0.2.1" />
+    <PackageReference Include="Shirasagi0012.MaterialTypography.Roboto" Version="0.0.3" />
+    <PackageReference Include="SkiaSharp" Version="4.154.0" />
+
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EleCho.JupiterVpn.SslVpn.Core\EleCho.JupiterVpn.SslVpn.Core.csproj" />
+    <ProjectReference Include="..\EleCho.JupiterVpn.WireGuard.Core\EleCho.JupiterVpn.WireGuard.Core.csproj" />
+  </ItemGroup>
+
+  <!-- 引用项目（不带 RID 构建）会把 wintun.dll 带进来：发布到非 Windows 目标时剔除 -->
+  <Target Name="RemoveWindowsNativeFromNonWindowsPublish"
+          AfterTargets="ComputeResolvedFilesToPublishList"
+          Condition="'$(RuntimeIdentifier)' != '' And !$(RuntimeIdentifier.StartsWith('win'))">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)"
+                             Condition="'%(Filename)%(Extension)' == 'wintun.dll' Or '%(Filename)%(Extension)' == 'wireguard.dll'" />
+    </ItemGroup>
+  </Target>
+
+  <!-- Windows native DLLs（交叉发布到 macOS/Linux 时不携带） -->
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows')) And ('$(RuntimeIdentifier)' == '' Or $(RuntimeIdentifier.StartsWith('win')))">
+    <None Include="..\EleCho.JupiterVpn.WireGuard.Core\wireguard.dll" Link="wireguard.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <None Include="..\EleCho.JupiterVpn.SslVpn.Core\wintun.dll" Link="wintun.dll">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,118 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:m3="https://github.com/Shirasagi0012/Material3Expressive.Avalonia">
+    <!--  设置页和 DNS 分流页  -->
+
+    <!--  ===== 设置页 =====  -->
+    <Style Selector="StackPanel.settings-page">
+        <Setter Property="MaxWidth" Value="720" />
+        <Setter Property="Margin" Value="24,20,24,32" />
+        <Setter Property="Spacing" Value="8" />
+    </Style>
+    <Style Selector="StackPanel.settings-group">
+        <Setter Property="Spacing" Value="{m3:Token {x:Static m3:MaterialTokens+Comp+ListItem.SegmentedGap}}" />
+        <Setter Property="Margin" Value="0,0,0,20" />
+    </Style>
+    <!--
+        行: 浅色模式下在面板上接近白色, 深色模式下用更亮一级的容器色 (深色时 Lowest 是黑色).
+        没有在两种模式下都合适的单个 token, 所以按 .dark 切换
+    -->
+    <Style Selector="Border.settings-pane m3|SegmentedListItem">
+        <Setter Property="ContainerColor" Value="{m3:Token {x:Static m3:MaterialTokens+Sys+Color.SurfaceContainerLowest}}" />
+        <Setter Property="DisabledContainerColor" Value="{m3:Token {x:Static m3:MaterialTokens+Sys+Color.SurfaceContainerLowest}}" />
+    </Style>
+    <Style Selector="Border.settings-pane.dark m3|SegmentedListItem">
+        <Setter Property="ContainerColor" Value="{m3:Token {x:Static m3:MaterialTokens+Sys+Color.SurfaceContainerHigh}}" />
+        <Setter Property="DisabledContainerColor" Value="{m3:Token {x:Static m3:MaterialTokens+Sys+Color.SurfaceContainerHigh}}" />
+    </Style>
+    <!--  开关行打开时整行保持原样, 只由开关表示状态  -->
+    <Style Selector="Border.settings-pane m3|SegmentedListItem.switch-row">
+        <Setter Property="SelectedContainerColor" Value="{m3:Token {x:Static m3:MaterialTokens+Sys+Color.SurfaceContainerLowest}}" />
+        <Setter Property="SelectedContentColor" Value="{m3:Token {x:Static m3:MaterialTokens+Sys+Color.OnSurface}}" />
+        <Setter Property="SelectedSupportingContentColor" Value="{m3:Token {x:Static m3:MaterialTokens+Sys+Color.OnSurfaceVariant}}" />
+        <Setter Property="SelectedLeadingContentColor" Value="{m3:Token {x:Static m3:MaterialTokens+Sys+Color.OnSurfaceVariant}}" />
+    </Style>
+    <Style Selector="Border.settings-pane.dark m3|SegmentedListItem.switch-row">
+        <Setter Property="SelectedContainerColor" Value="{m3:Token {x:Static m3:MaterialTokens+Sys+Color.SurfaceContainerHigh}}" />
+    </Style>
+
+    <Style Selector="TextBlock.setting-title">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography BodyLarge}" />
+        <Setter Property="Foreground" Value="{StaticResource M3.OnSurface}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBlock.setting-value">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography LabelLarge}" />
+        <Setter Property="Foreground" Value="{StaticResource M3.Primary}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="m3|SegmentedListItem m3|MaterialSymbol.row-icon">
+        <Setter Property="Width" Value="24" />
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Foreground" Value="{StaticResource M3.OnSurfaceVariant}" />
+    </Style>
+    <Style Selector="m3|SegmentedListItem:disabled m3|MaterialSymbol.row-icon">
+        <Setter Property="Opacity" Value="0.38" />
+    </Style>
+
+    <!--  ===== DNS 分流 =====  -->
+    <Style Selector="m3|ListItem.rule-row">
+        <!--  三行的行默认顶端对齐, 左边图标会贴着上边; 统一垂直居中  -->
+        <Setter Property="ItemVerticalAlignment" Value="Center" />
+        <Setter Property="ContainerColor" Value="{m3:Token {x:Static m3:MaterialTokens+Sys+Color.SurfaceContainerLow}}" />
+        <Setter Property="Shapes">
+            <m3:ListItemShapes
+                DraggedShape="16"
+                FocusedShape="16"
+                HoveredShape="20"
+                PressedShape="12"
+                SelectedShape="28"
+                Shape="16" />
+        </Setter>
+    </Style>
+    <Style Selector="Border.rule-icon">
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="CornerRadius" Value="{StaticResource M3.Shape.Large}" />
+        <Setter Property="Background" Value="{StaticResource M3.PrimaryContainer}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource M3.OnPrimaryContainer}" />
+    </Style>
+    <Style Selector="Border.rule-icon.inactive">
+        <Setter Property="Background" Value="{StaticResource M3.SurfaceContainerHighest}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource M3.OnSurfaceVariant}" />
+    </Style>
+    <Style Selector="Border.rule-icon > m3|MaterialSymbol">
+        <Setter Property="Width" Value="22" />
+        <Setter Property="Height" Value="22" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.rule-title">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography TitleMedium}" />
+    </Style>
+    <Style Selector="TextBlock.rule-detail">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography BodyMedium}" />
+    </Style>
+    <Style Selector="TextBlock.rule-detail Run.key">
+        <Setter Property="Foreground" Value="{StaticResource M3.Primary}" />
+        <Setter Property="FontWeight" Value="Medium" />
+    </Style>
+
+    <!--  页面顶部的提示横幅  -->
+    <Style Selector="Border.banner">
+        <Setter Property="CornerRadius" Value="{StaticResource M3.Shape.Large}" />
+        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="Background" Value="{StaticResource M3.SecondaryContainer}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource M3.OnSecondaryContainer}" />
+    </Style>
+    <Style Selector="Border.banner.error">
+        <Setter Property="Background" Value="{StaticResource M3.ErrorContainer}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource M3.OnErrorContainer}" />
+    </Style>
+    <Style Selector="Border.banner m3|MaterialSymbol">
+        <Setter Property="Width" Value="20" />
+        <Setter Property="Height" Value="20" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+</Styles>

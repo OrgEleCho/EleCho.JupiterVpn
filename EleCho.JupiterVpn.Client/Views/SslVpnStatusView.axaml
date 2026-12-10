@@ -1,0 +1,54 @@
+<UserControl
+    x:Class="EleCho.JupiterVpn.Client.Views.SslVpnStatusView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:EleCho.JupiterVpn.Client.ViewModels"
+    x:DataType="vm:SslVpnStatusViewModel">
+
+    <Border Classes="card details">
+        <StackPanel Spacing="14">
+            <TextBlock Classes="card-title" Text="隧道详情" />
+            <UniformGrid
+                ColumnSpacing="24"
+                Columns="2"
+                RowSpacing="14">
+                <StackPanel Classes="info">
+                    <TextBlock Text="服务器" />
+                    <SelectableTextBlock Text="{Binding ServerAddress}" />
+                </StackPanel>
+                <StackPanel Classes="info">
+                    <TextBlock Text="网关" />
+                    <SelectableTextBlock Text="{Binding Gateway}" />
+                </StackPanel>
+                <StackPanel Classes="info">
+                    <TextBlock Text="子网掩码" />
+                    <SelectableTextBlock Text="{Binding SubnetMask}" />
+                </StackPanel>
+                <StackPanel Classes="info">
+                    <TextBlock Text="DNS" />
+                    <SelectableTextBlock Text="{Binding Dns}" />
+                </StackPanel>
+                <StackPanel Classes="info">
+                    <TextBlock Text="MTU" />
+                    <SelectableTextBlock Text="{Binding Mtu}" />
+                </StackPanel>
+                <StackPanel Classes="info">
+                    <TextBlock Text="默认网关" />
+                    <SelectableTextBlock Text="{Binding UseDefaultGateway, Converter={x:Static vm:MainViewModel.BoolToYesNoConverter}}" />
+                </StackPanel>
+                <StackPanel Classes="info">
+                    <TextBlock Text="控制 TCP" />
+                    <SelectableTextBlock Text="{Binding ControlTcpState}" />
+                </StackPanel>
+                <StackPanel Classes="info">
+                    <TextBlock Text="上次心跳" />
+                    <SelectableTextBlock Text="{Binding LastHeartbeat}" />
+                </StackPanel>
+                <StackPanel Classes="info">
+                    <TextBlock Text="UDP 队列" />
+                    <SelectableTextBlock Text="{Binding UdpQueueDepth}" />
+                </StackPanel>
+            </UniformGrid>
+        </StackPanel>
+    </Border>
+</UserControl>

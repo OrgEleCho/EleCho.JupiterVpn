@@ -1,0 +1,164 @@
+<UserControl
+    x:Class="EleCho.JupiterVpn.Client.Views.Tabs.SplitDnsTabView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ca="https://github.com/Shirasagi0012/ComposeAnimation"
+    xmlns:m3="https://github.com/Shirasagi0012/Material3Expressive.Avalonia"
+    xmlns:models="using:EleCho.JupiterVpn.Client.Models"
+    xmlns:shapeControls="using:MaterialShapes.Controls"
+    xmlns:shapes="using:MaterialShapes"
+    xmlns:views="using:EleCho.JupiterVpn.Client.Views"
+    xmlns:vm="using:EleCho.JupiterVpn.Client.ViewModels"
+    x:DataType="vm:SplitDnsTabPageViewModel">
+
+    <Border Classes="content-pane">
+        <Grid RowDefinitions="Auto,Auto,*">
+            <Grid Classes="page-header" ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="4">
+                    <TextBlock Classes="page-title" Text="DNS 分流" />
+                    <TextBlock Classes="page-lead" Text="把指定域名的解析交给指定的 DNS 服务器 (Windows NRPT 全局规则, 不随 VPN 断开清除)" />
+                </StackPanel>
+                <StackPanel
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <m3:IconButton
+                        AutomationProperties.Name="刷新"
+                        Command="{Binding RefreshCommand}"
+                        Symbol="Refresh"
+                        ToolTip.Tip="刷新" />
+                    <Button
+                        Command="{Binding NewRuleCommand}"
+                        Content="新增规则"
+                        m3:MaterialButton.Icon="{m3:Symbol Add}" />
+                </StackPanel>
+            </Grid>
+
+            <!--  读写系统规则出错  -->
+            <Border
+                Grid.Row="1"
+                Margin="24,0,24,12"
+                Classes="banner error"
+                IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                    <m3:MaterialSymbol Symbol="Error" />
+                    <SelectableTextBlock
+                        Grid.Column="1"
+                        Text="{Binding ErrorMessage}"
+                        TextWrapping="Wrap" />
+                </Grid>
+            </Border>
+
+            <Panel Grid.Row="2">
+                <!--  规则列表  -->
+                <ca:AnimatedVisibility Classes="state" Visible="{Binding !IsEmpty}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl
+                            x:Name="RuleList"
+                            Margin="16,0,16,24"
+                            IsEnabled="{Binding !IsBusy}"
+                            ItemsSource="{Binding Rules}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <StackPanel Spacing="4" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="models:SplitDnsRule">
+                                    <m3:ListItem
+                                        Classes="rule-row"
+                                        Click="Rule_Click"
+                                        DoubleTapped="Rule_DoubleTapped"
+                                        InteractionMode="SingleSelection"
+                                        ToolTip.Tip="{Binding PolicyStatus}">
+                                        <m3:ListItem.IsSelected>
+                                            <MultiBinding Converter="{x:Static views:UiConverters.SameReference}">
+                                                <Binding />
+                                                <Binding Path="$parent[ItemsControl].((vm:SplitDnsTabPageViewModel)DataContext).SelectedRule" />
+                                            </MultiBinding>
+                                        </m3:ListItem.IsSelected>
+                                        <m3:ListItem.LeadingContent>
+                                            <Border Classes="rule-icon" Classes.inactive="{Binding !IsEffective}">
+                                                <m3:MaterialSymbol Symbol="Dns" />
+                                            </Border>
+                                        </m3:ListItem.LeadingContent>
+                                        <m3:ListItem.Content>
+                                            <TextBlock
+                                                Classes="rule-title"
+                                                Text="{Binding Title}"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </m3:ListItem.Content>
+                                        <m3:ListItem.SupportingContent>
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Classes="rule-detail" TextTrimming="CharacterEllipsis">
+                                                    <Run Classes="key" Text="域名  " />
+                                                    <Run Text="{Binding NamespaceText}" />
+                                                </TextBlock>
+                                                <TextBlock Classes="rule-detail" TextTrimming="CharacterEllipsis">
+                                                    <Run Classes="key" Text="DNS  " />
+                                                    <Run Text="{Binding ServerText}" />
+                                                </TextBlock>
+                                            </StackPanel>
+                                        </m3:ListItem.SupportingContent>
+                                        <m3:ListItem.TrailingContent>
+                                            <StackPanel Orientation="Horizontal" Spacing="0">
+                                                <m3:IconButton
+                                                    AutomationProperties.Name="编辑"
+                                                    Click="EditRule_Click"
+                                                    IsEnabled="{Binding !IsAdvanced}"
+                                                    Symbol="Edit"
+                                                    ToolTip.Tip="编辑" />
+                                                <m3:IconButton
+                                                    AutomationProperties.Name="删除"
+                                                    Click="DeleteRule_Click"
+                                                    Symbol="Delete"
+                                                    ToolTip.Tip="删除" />
+                                            </StackPanel>
+                                        </m3:ListItem.TrailingContent>
+                                    </m3:ListItem>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </ca:AnimatedVisibility>
+
+                <!--  没有规则  -->
+                <ca:AnimatedVisibility Classes="state" Visible="{Binding ShowEmptyState}">
+                    <StackPanel Margin="0,0,0,64" Classes="empty-state">
+                        <Panel
+                            Width="104"
+                            Height="104"
+                            HorizontalAlignment="Center">
+                            <shapeControls:MaterialShapeView Background="{StaticResource M3.SecondaryContainer}" Shape="{x:Static shapes:MaterialShapeCatalog.Cookie7Sided}" />
+                            <m3:MaterialSymbol
+                                Width="44"
+                                Height="44"
+                                Fill="1"
+                                Foreground="{StaticResource M3.OnSecondaryContainer}"
+                                Symbol="Dns" />
+                        </Panel>
+                        <TextBlock Classes="title" Text="暂无规则" />
+                        <TextBlock Classes="page-lead" Text="添加规则后, 匹配的域名会交给指定的 DNS 服务器解析" />
+                    </StackPanel>
+                </ca:AnimatedVisibility>
+
+                <!--  读取中  -->
+                <ca:AnimatedVisibility Classes="state" Visible="{Binding IsLoading}">
+                    <Border x:Name="LoadingState" Background="{StaticResource M3.Surface}">
+                        <StackPanel
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Spacing="12">
+                            <m3:ContainedLoadingIndicator HorizontalAlignment="Center" />
+                            <TextBlock
+                                HorizontalAlignment="Center"
+                                Classes="label"
+                                Text="正在读取系统规则" />
+                        </StackPanel>
+                    </Border>
+                </ca:AnimatedVisibility>
+            </Panel>
+        </Grid>
+    </Border>
+</UserControl>

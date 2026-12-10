@@ -1,0 +1,148 @@
+<Window
+    x:Class="EleCho.JupiterVpn.Client.Views.MainWindow"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:EleCho.JupiterVpn.Client.Controls"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:m3="https://github.com/Shirasagi0012/Material3Expressive.Avalonia"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:shapeControls="using:MaterialShapes.Controls"
+    xmlns:shapes="using:MaterialShapes"
+    xmlns:vm="using:EleCho.JupiterVpn.Client.ViewModels"
+    Title="JupiterVPN"
+    Width="1080"
+    Height="720"
+    MinWidth="860"
+    MinHeight="560"
+    d:DesignHeight="720"
+    d:DesignWidth="1080"
+    x:DataType="vm:MainViewModel"
+    Classes="m3-window"
+    Icon="/Assets/logo.ico"
+    WindowStartupLocation="CenterScreen"
+    mc:Ignorable="d">
+
+    <Panel x:Name="Root">
+        <!--  从左上角晕开的淡淡主题色  -->
+        <Border
+            Background="{StaticResource M3.PrimaryContainer}"
+            IsHitTestVisible="False"
+            Opacity="0.35">
+            <Border.OpacityMask>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                    <GradientStop Offset="0" Color="#FF000000" />
+                    <GradientStop Offset="0.65" Color="#00000000" />
+                </LinearGradientBrush>
+            </Border.OpacityMask>
+        </Border>
+
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="48,*">
+
+            <!--  ===== 标题栏 =====  -->
+            <Border
+                Grid.Row="0"
+                Grid.ColumnSpan="2"
+                Background="Transparent"
+                WindowDecorationProperties.ElementRole="TitleBar" />
+            <Grid
+                Grid.Row="0"
+                Grid.ColumnSpan="2"
+                ColumnDefinitions="76,Auto,*,Auto,Auto">
+                <!--  应用图标在导航轨正上方; macOS 的红绿灯按钮占这个位置, 不显示  -->
+                <Panel
+                    Width="28"
+                    Height="28"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    IsHitTestVisible="False"
+                    IsVisible="{OnPlatform True, macOS=False}">
+                    <shapeControls:MaterialShapeView Background="{StaticResource M3.Primary}" Shape="{x:Static shapes:MaterialShapeCatalog.Cookie9Sided}" />
+                    <m3:MaterialSymbol
+                        Width="16"
+                        Height="16"
+                        Fill="1"
+                        Foreground="{StaticResource M3.OnPrimary}"
+                        Symbol="VpnLock" />
+                </Panel>
+                <TextBlock
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Foreground="{StaticResource M3.OnSurface}"
+                    IsHitTestVisible="False"
+                    Text="JupiterVPN"
+                    m3:MaterialText.Style="{m3:Typography TitleMediumEmphasized}" />
+
+                <!--  全局连接状态: 有活动连接时显示  -->
+                <m3:FloatingActionButtonVisibility
+                    Grid.Column="3"
+                    Margin="0,0,12,0"
+                    VerticalAlignment="Center"
+                    AnimatedVisible="{Binding HasActiveConnections}"
+                    HiddenScale="0.8"
+                    IsHitTestVisible="False"
+                    VisibilityAlignment="100%,50%">
+                    <Border Classes="title-status">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Ellipse Classes="live-dot" />
+                            <TextBlock Text="{Binding ActiveConnectionsText}" />
+                        </StackPanel>
+                    </Border>
+                </m3:FloatingActionButtonVisibility>
+
+                <controls:CaptionButtons Grid.Column="4" />
+            </Grid>
+
+            <!--  ===== 导航轨 =====  -->
+            <m3:NavigationRail
+                x:Name="Rail"
+                Grid.Row="1"
+                Grid.Column="0"
+                Margin="0,4,0,0"
+                Background="Transparent" />
+
+            <!--  ===== 页面; 所有页面一直保留, 只显示选中的那个 =====  -->
+            <Panel
+                x:Name="Pages"
+                Grid.Row="1"
+                Grid.Column="1" />
+        </Grid>
+
+        <!--  新建菜单 (配置列表的添加按钮打开): 两种协议, 以及导入  -->
+        <m3:DropdownMenuPopup x:Name="NewMenu" DismissRequested="NewMenu_DismissRequested">
+            <m3:DropdownMenuPopup.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="2" />
+                </ItemsPanelTemplate>
+            </m3:DropdownMenuPopup.ItemsPanel>
+            <m3:DropdownMenuGroup>
+                <m3:DropdownMenuGroupLabel Content="新建配置" />
+                <m3:DropdownMenuItem
+                    Click="NewSslVpn_Click"
+                    Content="SSLVPN"
+                    LeadingIcon="{m3:Symbol Shield}"
+                    SupportingText="华为 SSL VPN 协议"
+                    Theme="{StaticResource MaterialExpressiveDropdownMenuItemTheme}" />
+                <m3:DropdownMenuItem
+                    Click="NewWireGuard_Click"
+                    Content="WireGuard"
+                    LeadingIcon="{m3:Symbol Bolt}"
+                    SupportingText="现代安全隧道协议"
+                    Theme="{StaticResource MaterialExpressiveDropdownMenuItemTheme}" />
+            </m3:DropdownMenuGroup>
+            <m3:DropdownMenuGroup>
+                <m3:DropdownMenuItem
+                    Click="ImportWireGuard_Click"
+                    Content="导入 WireGuard 配置"
+                    LeadingIcon="{m3:Symbol FileOpen}"
+                    SupportingText=".conf 文件"
+                    Theme="{StaticResource MaterialExpressiveDropdownMenuItemTheme}" />
+            </m3:DropdownMenuGroup>
+        </m3:DropdownMenuPopup>
+
+        <m3:SnackbarHost
+            x:Name="Snackbars"
+            Margin="0,0,0,24"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Bottom" />
+    </Panel>
+</Window>

@@ -1,0 +1,244 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:m3="https://github.com/Shirasagi0012/Material3Expressive.Avalonia"
+    xmlns:shapeControls="using:MaterialShapes.Controls">
+    <!--  连接页: 配置列表和状态面板  -->
+
+    <!--  ===== 配置列表 =====  -->
+    <!--
+        行平时透明, 悬停和选中时由库画容器色; 选中时圆角变大 (形状随状态用弹簧动画变化),
+        按下时收紧一点, 有 M3E 的按压回弹手感
+    -->
+    <Style Selector="m3|ListItem.profile-row">
+        <Setter Property="ItemVerticalAlignment" Value="Center" />
+        <Setter Property="ContainerColor" Value="Transparent" />
+        <Setter Property="Shapes">
+            <m3:ListItemShapes
+                DraggedShape="20"
+                FocusedShape="20"
+                HoveredShape="20"
+                PressedShape="14"
+                SelectedShape="28"
+                Shape="20" />
+        </Setter>
+    </Style>
+    <Style Selector="TextBlock.profile-name">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography TitleMedium}" />
+        <Setter Property="MaxWidth" Value="150" />
+    </Style>
+    <Style Selector="TextBlock.profile-server">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography BodySmall}" />
+    </Style>
+    <Style Selector="m3|MaterialSymbol.auto-connect">
+        <Setter Property="Width" Value="16" />
+        <Setter Property="Height" Value="16" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{StaticResource M3.Tertiary}" />
+    </Style>
+
+    <!--  协议图块: 形状区分协议, 颜色随连接状态渐变  -->
+    <Style Selector="Panel.protocol-tile">
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="44" />
+    </Style>
+    <Style Selector="Panel.protocol-tile > shapeControls|MaterialShapeView">
+        <Setter Property="Background" Value="{StaticResource M3.SurfaceContainerHighest}" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.45" Easing="0.2,0,0,1" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Panel.protocol-tile > m3|MaterialSymbol">
+        <Setter Property="Width" Value="20" />
+        <Setter Property="Height" Value="20" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Foreground" Value="{StaticResource M3.OnSurfaceVariant}" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Foreground" Duration="0:0:0.45" Easing="0.2,0,0,1" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="m3|ListItem.profile-row:selected Panel.protocol-tile > shapeControls|MaterialShapeView">
+        <Setter Property="Background" Value="{StaticResource M3.SurfaceContainerLowest}" />
+    </Style>
+    <Style Selector="m3|ListItem.profile-row.connected Panel.protocol-tile > shapeControls|MaterialShapeView">
+        <Setter Property="Background" Value="{StaticResource M3.Primary}" />
+    </Style>
+    <Style Selector="m3|ListItem.profile-row.connected Panel.protocol-tile > m3|MaterialSymbol">
+        <Setter Property="Foreground" Value="{StaticResource M3.OnPrimary}" />
+    </Style>
+    <Style Selector="m3|ListItem.profile-row.transitioning Panel.protocol-tile > shapeControls|MaterialShapeView">
+        <Setter Property="Background" Value="{StaticResource M3.TertiaryContainer}" />
+    </Style>
+    <Style Selector="m3|ListItem.profile-row.transitioning Panel.protocol-tile > m3|MaterialSymbol">
+        <Setter Property="Foreground" Value="{StaticResource M3.OnTertiaryContainer}" />
+    </Style>
+    <Style Selector="m3|ListItem.profile-row.error Panel.protocol-tile > shapeControls|MaterialShapeView">
+        <Setter Property="Background" Value="{StaticResource M3.ErrorContainer}" />
+    </Style>
+    <Style Selector="m3|ListItem.profile-row.error Panel.protocol-tile > m3|MaterialSymbol">
+        <Setter Property="Foreground" Value="{StaticResource M3.OnErrorContainer}" />
+    </Style>
+    <!--  连接中时图块轻轻缩放呼吸  -->
+    <Style Selector="m3|ListItem.profile-row.transitioning Panel.protocol-tile">
+        <Style.Animations>
+            <Animation
+                Easing="SineEaseInOut"
+                IterationCount="Infinite"
+                PlaybackDirection="Alternate"
+                Duration="0:0:0.8">
+                <KeyFrame Cue="0%">
+                    <Setter Property="ScaleTransform.ScaleX" Value="1" />
+                    <Setter Property="ScaleTransform.ScaleY" Value="1" />
+                </KeyFrame>
+                <KeyFrame Cue="100%">
+                    <Setter Property="ScaleTransform.ScaleX" Value="0.86" />
+                    <Setter Property="ScaleTransform.ScaleY" Value="0.86" />
+                </KeyFrame>
+            </Animation>
+        </Style.Animations>
+    </Style>
+
+    <!--  图块右下角的状态点, 外圈描一道页面底色, 和图块分开  -->
+    <Style Selector="Ellipse.state-dot">
+        <Setter Property="Width" Value="13" />
+        <Setter Property="Height" Value="13" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="Margin" Value="0,0,-1,-1" />
+        <Setter Property="StrokeThickness" Value="2.5" />
+        <Setter Property="Stroke" Value="{StaticResource M3.Surface}" />
+        <Setter Property="Fill" Value="{StaticResource M3.Outline}" />
+    </Style>
+    <Style Selector="m3|ListItem.profile-row:selected Ellipse.state-dot">
+        <Setter Property="Stroke" Value="{StaticResource M3.SecondaryContainer}" />
+    </Style>
+    <Style Selector="m3|ListItem.profile-row.connected Ellipse.state-dot">
+        <Setter Property="Fill" Value="{StaticResource M3.Primary}" />
+    </Style>
+    <Style Selector="m3|ListItem.profile-row.transitioning Ellipse.state-dot">
+        <Setter Property="Fill" Value="{StaticResource M3.Tertiary}" />
+    </Style>
+    <Style Selector="m3|ListItem.profile-row.error Ellipse.state-dot">
+        <Setter Property="Fill" Value="{StaticResource M3.Error}" />
+    </Style>
+
+    <!--  行尾的状态标签  -->
+    <Style Selector="m3|ListItem.profile-row.connected Border.state-chip">
+        <Setter Property="Background" Value="{StaticResource M3.PrimaryContainer}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource M3.OnPrimaryContainer}" />
+    </Style>
+    <Style Selector="m3|ListItem.profile-row.transitioning Border.state-chip">
+        <Setter Property="Background" Value="{StaticResource M3.TertiaryContainer}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource M3.OnTertiaryContainer}" />
+    </Style>
+    <Style Selector="m3|ListItem.profile-row.error Border.state-chip">
+        <Setter Property="Background" Value="{StaticResource M3.ErrorContainer}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource M3.OnErrorContainer}" />
+    </Style>
+
+    <!--  ===== 状态面板的主卡片 =====  -->
+    <!--  已连接时整张卡片从中性色渐变到主题色容器, 文字一起换色  -->
+    <Style Selector="Border.hero">
+        <Setter Property="CornerRadius" Value="{StaticResource M3.Shape.ExtraLargeIncreased}" />
+        <Setter Property="Padding" Value="28,28,28,24" />
+        <Setter Property="Background" Value="{StaticResource M3.SurfaceContainerLow}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource M3.OnSurface}" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.5" Easing="0.2,0,0,1" />
+                <BrushTransition Property="TextElement.Foreground" Duration="0:0:0.5" Easing="0.2,0,0,1" />
+            </Transitions>
+        </Setter>
+    </Style>
+    <Style Selector="Border.hero.connected">
+        <Setter Property="Background" Value="{StaticResource M3.PrimaryContainer}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource M3.OnPrimaryContainer}" />
+    </Style>
+    <Style Selector="TextBlock.hero-title">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography HeadlineMediumEmphasized}" />
+        <Setter Property="Margin" Value="0,6,0,0" />
+    </Style>
+    <Style Selector="TextBlock.hero-state">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography TitleMedium}" />
+    </Style>
+    <Style Selector="Border.hero.error TextBlock.hero-state">
+        <Setter Property="Foreground" Value="{StaticResource M3.Error}" />
+    </Style>
+    <Style Selector="Border.hero.transitioning TextBlock.hero-state">
+        <Setter Property="Foreground" Value="{StaticResource M3.Tertiary}" />
+    </Style>
+    <Style Selector="TextBlock.hero-desc">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography BodyMedium}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Opacity" Value="0.8" />
+    </Style>
+    <Style Selector="Border.protocol-chip">
+        <Setter Property="Background" Value="{StaticResource M3.SecondaryContainer}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource M3.OnSecondaryContainer}" />
+    </Style>
+    <Style Selector="Border.hero.connected Border.protocol-chip">
+        <Setter Property="Background" Value="{StaticResource M3.Primary}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource M3.OnPrimary}" />
+    </Style>
+
+    <!--  ===== 统计图块 =====  -->
+    <Style Selector="Border.stat-tile">
+        <Setter Property="CornerRadius" Value="{StaticResource M3.Shape.ExtraLarge}" />
+        <Setter Property="Padding" Value="16,14" />
+        <Setter Property="Background" Value="{StaticResource M3.SurfaceContainerLow}" />
+    </Style>
+    <Style Selector="Border.stat-icon">
+        <Setter Property="Width" Value="44" />
+        <Setter Property="Height" Value="44" />
+        <Setter Property="CornerRadius" Value="{StaticResource M3.Shape.Large}" />
+        <Setter Property="Background" Value="{StaticResource M3.SecondaryContainer}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource M3.OnSecondaryContainer}" />
+    </Style>
+    <Style Selector="Border.stat-icon.upload">
+        <Setter Property="Background" Value="{StaticResource M3.TertiaryContainer}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource M3.OnTertiaryContainer}" />
+    </Style>
+    <Style Selector="Border.stat-icon.download">
+        <Setter Property="Background" Value="{StaticResource M3.PrimaryContainer}" />
+        <Setter Property="TextElement.Foreground" Value="{StaticResource M3.OnPrimaryContainer}" />
+    </Style>
+    <Style Selector="Border.stat-icon > m3|MaterialSymbol">
+        <Setter Property="Width" Value="22" />
+        <Setter Property="Height" Value="22" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.stat-label">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography LabelMedium}" />
+        <Setter Property="Foreground" Value="{StaticResource M3.OnSurfaceVariant}" />
+    </Style>
+    <Style Selector="SelectableTextBlock.stat-value">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography TitleLarge}" />
+        <Setter Property="Foreground" Value="{StaticResource M3.OnSurface}" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+
+    <!--  ===== 详情卡片: 标签在上, 值在下 =====  -->
+    <Style Selector="TextBlock.card-title">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography TitleSmallEmphasized}" />
+        <Setter Property="Foreground" Value="{StaticResource M3.Primary}" />
+    </Style>
+    <Style Selector="StackPanel.info">
+        <Setter Property="Spacing" Value="2" />
+    </Style>
+    <Style Selector="StackPanel.info > TextBlock">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography LabelMedium}" />
+        <Setter Property="Foreground" Value="{StaticResource M3.OnSurfaceVariant}" />
+    </Style>
+    <Style Selector="StackPanel.info > SelectableTextBlock">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography BodyLarge}" />
+        <Setter Property="Foreground" Value="{StaticResource M3.OnSurface}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="SelectionBrush" Value="{StaticResource M3.PrimarySelection}" />
+    </Style>
+</Styles>

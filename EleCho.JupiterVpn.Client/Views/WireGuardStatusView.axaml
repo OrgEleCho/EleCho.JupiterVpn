@@ -1,0 +1,42 @@
+<UserControl
+    x:Class="EleCho.JupiterVpn.Client.Views.WireGuardStatusView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:EleCho.JupiterVpn.Client.ViewModels"
+    x:DataType="vm:WireGuardStatusViewModel">
+
+    <Border Classes="card details">
+        <StackPanel Spacing="14">
+            <TextBlock Classes="card-title" Text="隧道详情" />
+            <UniformGrid
+                ColumnSpacing="24"
+                Columns="2"
+                RowSpacing="14">
+                <StackPanel Classes="info">
+                    <TextBlock Text="服务器" />
+                    <SelectableTextBlock Text="{Binding ServerEndpoint}" />
+                </StackPanel>
+                <StackPanel Classes="info">
+                    <TextBlock Text="本机地址" />
+                    <SelectableTextBlock Text="{Binding LocalAddress}" />
+                </StackPanel>
+                <StackPanel Classes="info">
+                    <TextBlock Text="DNS" />
+                    <SelectableTextBlock Text="{Binding Dns}" />
+                </StackPanel>
+                <StackPanel Classes="info">
+                    <TextBlock Text="上次握手" />
+                    <SelectableTextBlock Text="{Binding LastHandshake}" />
+                </StackPanel>
+                <StackPanel Classes="info">
+                    <TextBlock Text="心跳间隔" />
+                    <SelectableTextBlock Text="{Binding PersistentKeepalive, StringFormat={}{0} 秒}" />
+                </StackPanel>
+                <StackPanel Classes="info">
+                    <TextBlock Text="MTU" />
+                    <SelectableTextBlock Text="{Binding MtuText}" />
+                </StackPanel>
+            </UniformGrid>
+        </StackPanel>
+    </Border>
+</UserControl>

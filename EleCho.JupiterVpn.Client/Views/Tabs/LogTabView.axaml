@@ -1,0 +1,47 @@
+<UserControl
+    x:Class="EleCho.JupiterVpn.Client.Views.Tabs.LogTabView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:m3="https://github.com/Shirasagi0012/Material3Expressive.Avalonia"
+    xmlns:vm="using:EleCho.JupiterVpn.Client.ViewModels"
+    x:DataType="vm:LogTabPageViewModel">
+
+    <Border Classes="content-pane">
+        <Grid RowDefinitions="Auto,*">
+            <Grid Classes="page-header" ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center" Spacing="4">
+                    <TextBlock Classes="page-title" Text="日志" />
+                    <TextBlock Classes="page-lead" Text="连接过程, 重连和错误的记录" />
+                </StackPanel>
+                <StackPanel
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <m3:IconButton
+                        AutomationProperties.Name="滚动到底部"
+                        Click="ScrollToEnd_Click"
+                        Symbol="VerticalAlignBottom"
+                        ToolTip.Tip="滚动到最新" />
+                    <Button
+                        Command="{Binding ClearLogCommand}"
+                        Content="清空"
+                        Theme="{StaticResource MaterialTonalButtonTheme}"
+                        m3:MaterialButton.Icon="{m3:Symbol DeleteSweep}" />
+                </StackPanel>
+            </Grid>
+
+            <Border
+                Grid.Row="1"
+                Margin="24,0,24,24"
+                Classes="output-area">
+                <ScrollViewer x:Name="LogScrollViewer" HorizontalScrollBarVisibility="Auto">
+                    <SelectableTextBlock
+                        Classes="output-text"
+                        Text="{Binding LogContent}"
+                        TextWrapping="NoWrap" />
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

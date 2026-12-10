@@ -1,0 +1,71 @@
+<UserControl
+    x:Class="EleCho.JupiterVpn.Client.Views.SelectProtocolDialog"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:m3="https://github.com/Shirasagi0012/Material3Expressive.Avalonia"
+    xmlns:models="using:EleCho.JupiterVpn.Client.Models"
+    xmlns:shapeControls="using:MaterialShapes.Controls"
+    xmlns:shapes="using:MaterialShapes"
+    xmlns:vm="using:EleCho.JupiterVpn.Client.ViewModels"
+    x:DataType="vm:SelectProtocolDialogViewModel">
+    <!--  由 MainWindow 放在 dialog-surface 里 (宽 460). 点选项直接确定  -->
+
+    <StackPanel>
+        <TextBlock Classes="dialog-title" Text="新建配置" />
+        <TextBlock Classes="dialog-lead" Text="选择 VPN 协议" />
+
+        <StackPanel Margin="16,12,16,0" Spacing="4">
+            <m3:ListItem
+                Classes="protocol-option"
+                Click="Ssl_Click"
+                Content="SSLVPN"
+                InteractionMode="Click"
+                SupportingContent="华为 SSL VPN 协议">
+                <m3:ListItem.LeadingContent>
+                    <Panel Width="44" Height="44">
+                        <shapeControls:MaterialShapeView Background="{StaticResource M3.PrimaryContainer}" Shape="{x:Static shapes:MaterialShapeCatalog.Cookie6Sided}" />
+                        <m3:MaterialSymbol
+                            Width="20"
+                            Height="20"
+                            Fill="1"
+                            Foreground="{StaticResource M3.OnPrimaryContainer}"
+                            Symbol="Shield" />
+                    </Panel>
+                </m3:ListItem.LeadingContent>
+                <m3:ListItem.TrailingContent>
+                    <m3:MaterialSymbol Width="24" Height="24" Symbol="ChevronRight" />
+                </m3:ListItem.TrailingContent>
+            </m3:ListItem>
+            <m3:ListItem
+                Classes="protocol-option"
+                Click="WireGuard_Click"
+                Content="WireGuard"
+                InteractionMode="Click"
+                SupportingContent="现代安全隧道协议, 使用原生 UDP 传输">
+                <m3:ListItem.LeadingContent>
+                    <Panel Width="44" Height="44">
+                        <shapeControls:MaterialShapeView Background="{StaticResource M3.TertiaryContainer}" Shape="{x:Static shapes:MaterialShapeCatalog.Sunny}" />
+                        <m3:MaterialSymbol
+                            Width="20"
+                            Height="20"
+                            Fill="1"
+                            Foreground="{StaticResource M3.OnTertiaryContainer}"
+                            Symbol="Bolt" />
+                    </Panel>
+                </m3:ListItem.LeadingContent>
+                <m3:ListItem.TrailingContent>
+                    <m3:MaterialSymbol Width="24" Height="24" Symbol="ChevronRight" />
+                </m3:ListItem.TrailingContent>
+            </m3:ListItem>
+        </StackPanel>
+
+        <Grid Classes="dialog-footer" ColumnDefinitions="*,Auto">
+            <StackPanel Grid.Column="1" Classes="dialog-actions">
+                <Button
+                    Command="{Binding CancelCommand}"
+                    Content="取消"
+                    Theme="{StaticResource MaterialTextButtonTheme}" />
+            </StackPanel>
+        </Grid>
+    </StackPanel>
+</UserControl>

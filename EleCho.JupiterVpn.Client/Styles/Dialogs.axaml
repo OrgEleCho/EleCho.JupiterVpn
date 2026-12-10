@@ -1,0 +1,81 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:m3="https://github.com/Shirasagi0012/Material3Expressive.Avalonia">
+    <!--  对话框里的表单  -->
+
+    <!--  标题和按钮固定, 中间字段区滚动; 滚动条叠在右边距上, 不压住输入框  -->
+    <Style Selector="TextBlock.dialog-title">
+        <Setter Property="Margin" Value="24,24,24,4" />
+    </Style>
+    <Style Selector="TextBlock.dialog-lead">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography BodyMedium}" />
+        <Setter Property="Foreground" Value="{StaticResource M3.OnSurfaceVariant}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="24,0,24,8" />
+    </Style>
+    <Style Selector="StackPanel.dialog-form">
+        <Setter Property="Margin" Value="24,12,24,8" />
+        <Setter Property="Spacing" Value="20" />
+    </Style>
+    <Style Selector="Grid.dialog-footer">
+        <Setter Property="Margin" Value="24,12,20,20" />
+    </Style>
+
+    <Style Selector="TextBlock.form-section">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography TitleSmallEmphasized}" />
+        <Setter Property="Foreground" Value="{StaticResource M3.Primary}" />
+    </Style>
+    <Style Selector="StackPanel.form-group">
+        <Setter Property="Spacing" Value="12" />
+    </Style>
+    <Style Selector="Grid.form-row">
+        <Setter Property="ColumnSpacing" Value="12" />
+    </Style>
+
+    <!--  开关行: 左边标题和说明, 右边开关  -->
+    <Style Selector="Grid.switch-field">
+        <Setter Property="ColumnSpacing" Value="16" />
+        <Setter Property="MinHeight" Value="48" />
+    </Style>
+    <Style Selector="Grid.switch-field > StackPanel">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Spacing" Value="2" />
+    </Style>
+    <Style Selector="Grid.switch-field > StackPanel > TextBlock">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography BodyLarge}" />
+        <Setter Property="Foreground" Value="{StaticResource M3.OnSurface}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Grid.switch-field > StackPanel > TextBlock.sub">
+        <Setter Property="m3:MaterialText.Style" Value="{m3:Typography BodySmall}" />
+        <Setter Property="Foreground" Value="{StaticResource M3.OnSurfaceVariant}" />
+    </Style>
+    <Style Selector="Grid.switch-field > ToggleSwitch">
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!--  可折叠的高级分组, 两边贴着对话框内容边  -->
+    <Style Selector="Expander.form-expander">
+        <Setter Property="Margin" Value="-16,-8,-16,-8" />
+        <Setter Property="Padding" Value="16,0,16,8" />
+    </Style>
+    <Style Selector="Expander.form-expander StackPanel.expander-header">
+        <Setter Property="Spacing" Value="2" />
+    </Style>
+
+    <!--  选择协议对话框里的大选项卡片  -->
+    <Style Selector="m3|ListItem.protocol-option">
+        <Setter Property="ContainerColor" Value="{m3:Token {x:Static m3:MaterialTokens+Sys+Color.SurfaceContainerLow}}" />
+        <Setter Property="Shapes">
+            <m3:ListItemShapes
+                DraggedShape="16"
+                FocusedShape="16"
+                HoveredShape="20"
+                PressedShape="12"
+                SelectedShape="28"
+                Shape="16" />
+        </Setter>
+    </Style>
+</Styles>

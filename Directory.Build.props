@@ -1,0 +1,23 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>preview</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <Product>JupiterVPN</Product>
+    <Version>1.3.0</Version>
+    <Authors>EleCho</Authors>
+    <Copyright>Copyright (c) 2026 EleCho and contributors</Copyright>
+  </PropertyGroup>
+
+  <PropertyGroup>
+    <AvaloniaVersion>12.1.6</AvaloniaVersion>
+    <AvaloniaDiagnosticsSupportVersion>2.2.1</AvaloniaDiagnosticsSupportVersion>
+    <SerilogVersion>4.2.0</SerilogVersion>
+    <HostingVersion>9.0.0</HostingVersion>
+  </PropertyGroup>
+</Project>
