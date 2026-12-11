@@ -47,7 +47,10 @@
                                         Text="{Binding ProfileName}"
                                         TextTrimming="CharacterEllipsis" />
                                     <TextBlock Classes="hero-state" Text="{Binding ConnectionState, Converter={x:Static vm:MainViewModel.StateTextConverter}}" />
-                                    <TextBlock Classes="hero-desc" Text="{Binding StatusDescription}" />
+                                    <TextBlock
+                                        Classes="hero-desc"
+                                        IsVisible="{Binding StatusDescription, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                        Text="{Binding StatusDescription}" />
                                     <TextBlock
                                         Classes="hero-desc"
                                         IsVisible="{Binding $parent[UserControl].((vm:StatusTabPageViewModel)DataContext).ReconnectStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"

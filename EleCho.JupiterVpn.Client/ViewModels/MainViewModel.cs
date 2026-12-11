@@ -35,15 +35,16 @@ public partial class MainViewModel : ViewModelBase
         });
 
     /// <summary>状态枚举文本转换器</summary>
-    public static readonly IValueConverter StateTextConverter = new FuncValueConverter<VpnConnectionState, string>(
-        state => state switch
-        {
-            VpnConnectionState.Connected => "已连接",
-            VpnConnectionState.Connecting => "连接中",
-            VpnConnectionState.Disconnecting => "断开中",
-            VpnConnectionState.Error => "错误",
-            _ => "未连接"
-        });
+    public static readonly IValueConverter StateTextConverter = new FuncValueConverter<VpnConnectionState, string>(GetStateText);
+
+    public static string GetStateText(VpnConnectionState state) => state switch
+    {
+        VpnConnectionState.Connected => "已连接",
+        VpnConnectionState.Connecting => "连接中",
+        VpnConnectionState.Disconnecting => "断开中",
+        VpnConnectionState.Error => "错误",
+        _ => "未连接"
+    };
 
     /// <summary>布尔转是/否</summary>
     public static readonly IValueConverter BoolToYesNoConverter = new FuncValueConverter<bool, string>(

@@ -16,14 +16,24 @@ public abstract partial class VpnStatusViewModelBase : ViewModelBase
     [ObservableProperty] public partial string DownloadTraffic { get; set; } = "0 B";
 
     public abstract string ProtocolName { get; }
-    public string StatusDescription => ConnectionState switch
+    /// <summary>
+    /// 状态下面的补充说明，只放错误、"等待网络恢复..."这类额外信息；
+    /// 没有额外信息或和大字状态重复（如"未连接""断开中..."）时为空，界面上整行隐藏
+    /// </summary>
+    public string StatusDescription
     {
-        VpnConnectionState.Connected => string.IsNullOrWhiteSpace(LastError) ? "连接正常" : $"连接正常（{LastError}）",
-        VpnConnectionState.Connecting => string.IsNullOrWhiteSpace(StatusMessage) ? "正在连接" : StatusMessage,
-        VpnConnectionState.Disconnecting => string.IsNullOrWhiteSpace(StatusMessage) ? "正在断开" : StatusMessage,
-        VpnConnectionState.Error => string.IsNullOrWhiteSpace(LastError) ? StatusMessage : LastError,
-        _ => string.IsNullOrWhiteSpace(StatusMessage) ? "未连接" : StatusMessage
-    };
+        get
+        {
+            var text = ConnectionState switch
+            {
+                VpnConnectionState.Connected => string.IsNullOrWhiteSpace(LastError) ? StatusMessage : LastError,
+                VpnConnectionState.Error => string.IsNullOrWhiteSpace(LastError) ? StatusMessage : LastError,
+                _ => StatusMessage
+            };
+            text = text?.Trim() ?? "";
+            return text.TrimEnd('.', '。', '…') == MainViewModel.GetStateText(ConnectionState) ? "" : text;
+        }
+    }
 
     [ObservableProperty] public partial string StatusMessage { get; set; } = "";
     [ObservableProperty] public partial string LastError { get; set; } = "";
