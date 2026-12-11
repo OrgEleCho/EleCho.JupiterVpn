@@ -9,7 +9,7 @@
 
   <PropertyGroup>
     <Product>JupiterVPN</Product>
-    <Version>1.3.0</Version>
+    <Version>1.4.0</Version>
     <Authors>EleCho</Authors>
     <Copyright>Copyright (c) 2026 EleCho and contributors</Copyright>
   </PropertyGroup>
