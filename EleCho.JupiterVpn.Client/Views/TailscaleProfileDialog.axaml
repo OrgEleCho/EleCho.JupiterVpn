@@ -1,0 +1,98 @@
+<UserControl
+    x:Class="EleCho.JupiterVpn.Client.Views.TailscaleProfileDialog"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:m3="https://github.com/Shirasagi0012/Material3Expressive.Avalonia"
+    xmlns:vm="using:EleCho.JupiterVpn.Client.ViewModels"
+    x:DataType="vm:TailscaleProfileDialogViewModel">
+    <!--  由 MainWindow 放在 dialog-surface 里 (宽 600)  -->
+
+    <Grid RowDefinitions="Auto,*,Auto">
+        <TextBlock Classes="dialog-title" Text="{Binding DialogTitle}" />
+
+        <ScrollViewer Grid.Row="1" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Classes="dialog-form">
+
+                <!--  ===== 账号 =====  -->
+                <StackPanel Classes="form-group">
+                    <TextBlock Classes="form-section" Text="tailnet" />
+                    <TextBox
+                        Classes="field"
+                        Text="{Binding ProfileName}"
+                        Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                        m3:MaterialTextField.Label="配置名称" />
+                    <TextBox
+                        Classes="field"
+                        PlaceholderText="https://controlplane.tailscale.com"
+                        Text="{Binding ControlUrl}"
+                        Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                        m3:MaterialTextField.Label="控制服务器"
+                        m3:MaterialTextField.LeadingIcon="{m3:Symbol Language}"
+                        m3:MaterialTextField.SupportingText="留空使用 Tailscale 官方服务器; 自建 Headscale 时填它的地址" />
+                    <TextBox
+                        Classes="field"
+                        Text="{Binding AuthKey, Mode=TwoWay}"
+                        Theme="{StaticResource MaterialOutlinedSecureTextFieldTheme}"
+                        m3:MaterialTextField.Label="授权密钥"
+                        m3:MaterialTextField.LeadingIcon="{m3:Symbol Key}"
+                        m3:MaterialTextField.SupportingText="可选; 填了就不用在浏览器里登录 (tskey-auth-...)" />
+                    <TextBox
+                        Classes="field"
+                        Text="{Binding Hostname}"
+                        Theme="{StaticResource MaterialOutlinedTextFieldTheme}"
+                        m3:MaterialTextField.Label="设备名"
+                        m3:MaterialTextField.SupportingText="在 tailnet 里显示的名字, 留空使用电脑名" />
+                </StackPanel>
+
+                <!--  ===== 网络 =====  -->
+                <StackPanel Classes="form-group">
+                    <Grid Classes="switch-field" ColumnDefinitions="*,Auto">
+                        <StackPanel>
+                            <TextBlock Text="接受子网路由" />
+                            <TextBlock Classes="sub" Text="可以访问其它设备通告的局域网网段" />
+                        </StackPanel>
+                        <ToggleSwitch IsChecked="{Binding AcceptRoutes}" />
+                    </Grid>
+                    <Grid Classes="switch-field" ColumnDefinitions="*,Auto">
+                        <StackPanel>
+                            <TextBlock Text="使用 tailnet 的 DNS" />
+                            <TextBlock Classes="sub" Text="启用 MagicDNS, 可以用设备名访问其它设备" />
+                        </StackPanel>
+                        <ToggleSwitch IsChecked="{Binding AcceptDns}" />
+                    </Grid>
+                    <Grid Classes="switch-field" ColumnDefinitions="*,Auto">
+                        <StackPanel>
+                            <TextBlock Text="启动时自动连接" />
+                            <TextBlock Classes="sub" Text="手动打开客户端或开机自启动时, 都会自动连接此配置" />
+                        </StackPanel>
+                        <ToggleSwitch IsChecked="{Binding AutoConnectOnStartup}" />
+                    </Grid>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <Grid
+            Grid.Row="2"
+            Classes="dialog-footer"
+            ColumnDefinitions="*,Auto">
+            <TextBlock
+                Margin="0,0,16,0"
+                VerticalAlignment="Center"
+                Classes="sub"
+                Foreground="{StaticResource M3.Error}"
+                IsVisible="{Binding HasError}"
+                Text="{Binding ErrorMessage}"
+                TextWrapping="Wrap" />
+            <StackPanel Grid.Column="1" Classes="dialog-actions">
+                <Button
+                    Command="{Binding CancelCommand}"
+                    Content="取消"
+                    Theme="{StaticResource MaterialTextButtonTheme}" />
+                <Button
+                    Command="{Binding ConfirmCommand}"
+                    Content="保存"
+                    m3:MaterialButton.Icon="{m3:Symbol Check}" />
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

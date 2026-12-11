@@ -30,4 +30,6 @@ public partial class SelectProtocolDialog : UserControl
     private void Ssl_Click(object? sender, RoutedEventArgs e) => Choose(VpnProtocolType.SSLVPN);
 
     private void WireGuard_Click(object? sender, RoutedEventArgs e) => Choose(VpnProtocolType.WireGuard);
+
+    private void Tailscale_Click(object? sender, RoutedEventArgs e) => Choose(VpnProtocolType.Tailscale);
 }

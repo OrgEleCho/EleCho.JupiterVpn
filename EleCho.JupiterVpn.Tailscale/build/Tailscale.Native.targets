@@ -1,0 +1,153 @@
+<Project>
+  <!--
+    编译 Tailscale 原生库（Go, -buildmode=c-shared），并把它放进输出 / 发布目录。
+    由可执行项目（客户端）导入：只有它知道真正的目标 RuntimeIdentifier。
+
+    可用属性：
+      -p:EnableTailscale=false      完全跳过（客户端会把 Tailscale 功能显示为不可用）
+      -p:TailscaleCC="..."          指定 C 编译器（默认：Windows 用 gcc，找不到再用 zig；Linux 用 zig；Android 用 NDK clang）
+      -p:TailscaleGo="..."          指定 go 命令（默认 go）
+      -p:AndroidNdkRoot="..."       Android NDK 目录（默认读 ANDROID_NDK_HOME / ANDROID_NDK_ROOT，再找 %LocalAppData%\Android\Sdk\ndk 下最新的版本）
+      -p:TailscaleAndroidApi=24     Android 最低 API 级别
+  -->
+
+  <PropertyGroup>
+    <EnableTailscale Condition="'$(EnableTailscale)' == ''">true</EnableTailscale>
+    <TailscaleGo Condition="'$(TailscaleGo)' == ''">go</TailscaleGo>
+    <TailscaleAndroidApi Condition="'$(TailscaleAndroidApi)' == ''">24</TailscaleAndroidApi>
+    <TailscaleNativeSourceDir>$([MSBuild]::NormalizeDirectory('$(MSBuildThisFileDirectory)..', 'native'))</TailscaleNativeSourceDir>
+
+    <!-- 没有指定 RID（dotnet build / run）时，按本机平台编译 -->
+    <_TsRid>$(RuntimeIdentifier)</_TsRid>
+    <_TsRid Condition="'$(_TsRid)' == ''">$(NETCoreSdkRuntimeIdentifier)</_TsRid>
+
+    <_TsHostWindows>$([MSBuild]::IsOSPlatform('Windows'))</_TsHostWindows>
+    <_TsHostLinux>$([MSBuild]::IsOSPlatform('Linux'))</_TsHostLinux>
+    <_TsHostMac>$([MSBuild]::IsOSPlatform('OSX'))</_TsHostMac>
+  </PropertyGroup>
+
+  <!-- RID → GOOS / GOARCH / 库文件名 -->
+  <PropertyGroup>
+    <_TsGoOS Condition="$(_TsRid.StartsWith('win-'))">windows</_TsGoOS>
+    <_TsGoOS Condition="$(_TsRid.StartsWith('linux-'))">linux</_TsGoOS>
+    <_TsGoOS Condition="$(_TsRid.StartsWith('osx-'))">darwin</_TsGoOS>
+    <_TsGoOS Condition="$(_TsRid.StartsWith('android-'))">android</_TsGoOS>
+
+    <_TsGoArch Condition="$(_TsRid.EndsWith('-x64'))">amd64</_TsGoArch>
+    <_TsGoArch Condition="$(_TsRid.EndsWith('-arm64'))">arm64</_TsGoArch>
+
+    <_TsLinuxLibc>gnu.2.28</_TsLinuxLibc>
+    <_TsLinuxLibc Condition="$(_TsRid.StartsWith('linux-musl-'))">musl</_TsLinuxLibc>
+
+    <TailscaleLibFileName Condition="'$(_TsGoOS)' == 'windows'">jupiter_tailscale.dll</TailscaleLibFileName>
+    <TailscaleLibFileName Condition="'$(_TsGoOS)' == 'linux' Or '$(_TsGoOS)' == 'android'">libjupiter_tailscale.so</TailscaleLibFileName>
+    <TailscaleLibFileName Condition="'$(_TsGoOS)' == 'darwin'">libjupiter_tailscale.dylib</TailscaleLibFileName>
+
+    <TailscaleNativeOutDir>$([MSBuild]::NormalizeDirectory('$(MSBuildProjectDirectory)', '$(BaseIntermediateOutputPath)', 'tailscale', '$(_TsRid)'))</TailscaleNativeOutDir>
+    <TailscaleNativeLib>$(TailscaleNativeOutDir)$(TailscaleLibFileName)</TailscaleNativeLib>
+
+    <!-- macOS 的系统库和 framework 只有 macOS SDK 里有，非 macOS 主机上没法交叉编译 -->
+    <_TsSkipReason Condition="'$(_TsGoOS)' == '' Or '$(_TsGoArch)' == ''">不支持的目标平台 $(_TsRid)</_TsSkipReason>
+    <_TsSkipReason Condition="'$(_TsSkipReason)' == '' And '$(_TsGoOS)' == 'darwin' And '$(_TsHostMac)' != 'true' And '$(TailscaleCC)' == ''">macOS 版 Tailscale 库需要在 macOS 上编译（缺少 macOS SDK）</_TsSkipReason>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <_TsGoSources Include="$(TailscaleNativeSourceDir)**\*.go;$(TailscaleNativeSourceDir)go.mod;$(TailscaleNativeSourceDir)go.sum;$(TailscaleNativeSourceDir)build-tags.txt" />
+  </ItemGroup>
+
+  <Target Name="_TailscaleResolveToolchain"
+          Condition="'$(EnableTailscale)' == 'true' And '$(_TsSkipReason)' == '' And '$(DesignTimeBuild)' != 'true'">
+    <!-- go -->
+    <Exec Command="&quot;$(TailscaleGo)&quot; version" StandardOutputImportance="low" IgnoreExitCode="true" EchoOff="true">
+      <Output TaskParameter="ExitCode" PropertyName="_TsGoExit" />
+    </Exec>
+    <Error Condition="'$(_TsGoExit)' != '0'"
+           Text="编译 Tailscale 需要 Go：没有找到 '$(TailscaleGo)'。请安装 Go（https://go.dev/dl/，1.21 以上即可，所需版本会按 go.mod 自动下载），或者用 -p:EnableTailscale=false 跳过 Tailscale。" />
+
+    <!-- Windows 目标：优先 MinGW gcc，没有再用 zig -->
+    <Exec Condition="'$(TailscaleCC)' == '' And '$(_TsGoOS)' == 'windows' And '$(_TsGoArch)' == 'amd64' And '$(_TsHostWindows)' == 'true'"
+          Command="where gcc" StandardOutputImportance="low" IgnoreExitCode="true" EchoOff="true">
+      <Output TaskParameter="ExitCode" PropertyName="_TsGccExit" />
+    </Exec>
+    <PropertyGroup>
+      <_TsCC>$(TailscaleCC)</_TsCC>
+      <_TsCC Condition="'$(_TsCC)' == '' And '$(_TsGccExit)' == '0'">gcc</_TsCC>
+      <_TsCC Condition="'$(_TsCC)' == '' And '$(_TsGoOS)' == 'windows' And '$(_TsGoArch)' == 'amd64'">zig cc -target x86_64-windows-gnu</_TsCC>
+      <_TsCC Condition="'$(_TsCC)' == '' And '$(_TsGoOS)' == 'windows' And '$(_TsGoArch)' == 'arm64'">zig cc -target aarch64-windows-gnu</_TsCC>
+      <_TsCC Condition="'$(_TsCC)' == '' And '$(_TsGoOS)' == 'linux' And '$(_TsHostLinux)' == 'true' And '$(_TsLinuxLibc)' != 'musl'">cc</_TsCC>
+      <_TsCC Condition="'$(_TsCC)' == '' And '$(_TsGoOS)' == 'linux' And '$(_TsGoArch)' == 'amd64'">zig cc -target x86_64-linux-$(_TsLinuxLibc)</_TsCC>
+      <_TsCC Condition="'$(_TsCC)' == '' And '$(_TsGoOS)' == 'linux' And '$(_TsGoArch)' == 'arm64'">zig cc -target aarch64-linux-$(_TsLinuxLibc)</_TsCC>
+      <_TsCC Condition="'$(_TsCC)' == '' And '$(_TsGoOS)' == 'darwin' And '$(_TsGoArch)' == 'amd64'">clang -arch x86_64</_TsCC>
+      <_TsCC Condition="'$(_TsCC)' == '' And '$(_TsGoOS)' == 'darwin' And '$(_TsGoArch)' == 'arm64'">clang -arch arm64</_TsCC>
+    </PropertyGroup>
+
+    <!-- Android：NDK 里的 clang 包装脚本 -->
+    <PropertyGroup Condition="'$(_TsGoOS)' == 'android' And '$(TailscaleCC)' == ''">
+      <AndroidNdkRoot Condition="'$(AndroidNdkRoot)' == ''">$(ANDROID_NDK_HOME)</AndroidNdkRoot>
+      <AndroidNdkRoot Condition="'$(AndroidNdkRoot)' == ''">$(ANDROID_NDK_ROOT)</AndroidNdkRoot>
+      <_TsNdkParent Condition="'$(AndroidNdkRoot)' == '' And '$(_TsHostWindows)' == 'true'">$(LOCALAPPDATA)\Android\Sdk\ndk</_TsNdkParent>
+      <_TsNdkParent Condition="'$(AndroidNdkRoot)' == '' And '$(_TsHostWindows)' != 'true' And '$(ANDROID_HOME)' != ''">$(ANDROID_HOME)/ndk</_TsNdkParent>
+    </PropertyGroup>
+    <ItemGroup Condition="'$(_TsNdkParent)' != '' And Exists('$(_TsNdkParent)')">
+      <_TsNdkVersions Include="$([System.IO.Directory]::GetDirectories('$(_TsNdkParent)'))" />
+    </ItemGroup>
+    <PropertyGroup Condition="'$(_TsGoOS)' == 'android' And '$(TailscaleCC)' == ''">
+      <!-- 取版本号最大的 NDK（目录名按字符串排序对 NDK 的版本格式足够） -->
+      <AndroidNdkRoot Condition="'$(AndroidNdkRoot)' == '' And '@(_TsNdkVersions)' != ''">%(_TsNdkVersions.Identity)</AndroidNdkRoot>
+      <_TsNdkHostTag Condition="'$(_TsHostWindows)' == 'true'">windows-x86_64</_TsNdkHostTag>
+      <_TsNdkHostTag Condition="'$(_TsHostLinux)' == 'true'">linux-x86_64</_TsNdkHostTag>
+      <_TsNdkHostTag Condition="'$(_TsHostMac)' == 'true'">darwin-x86_64</_TsNdkHostTag>
+      <_TsNdkTriple Condition="'$(_TsGoArch)' == 'arm64'">aarch64-linux-android</_TsNdkTriple>
+      <_TsNdkTriple Condition="'$(_TsGoArch)' == 'amd64'">x86_64-linux-android</_TsNdkTriple>
+      <_TsNdkClangExt Condition="'$(_TsHostWindows)' == 'true'">.cmd</_TsNdkClangExt>
+      <_TsNdkClang>$(AndroidNdkRoot)/toolchains/llvm/prebuilt/$(_TsNdkHostTag)/bin/$(_TsNdkTriple)$(TailscaleAndroidApi)-clang$(_TsNdkClangExt)</_TsNdkClang>
+      <_TsCC Condition="Exists('$(_TsNdkClang)')">$(_TsNdkClang)</_TsCC>
+    </PropertyGroup>
+    <Error Condition="'$(_TsGoOS)' == 'android' And '$(_TsCC)' == ''"
+           Text="编译 Android 版 Tailscale 需要 Android NDK：没有找到 '$(_TsNdkClang)'。请安装 NDK 并设置 ANDROID_NDK_HOME，或用 -p:AndroidNdkRoot=... 指定，或者用 -p:EnableTailscale=false 跳过。" />
+
+    <!-- zig 只在默认选择用到它时检查 -->
+    <Exec Condition="$(_TsCC.StartsWith('zig '))" Command="zig version" StandardOutputImportance="low" IgnoreExitCode="true" EchoOff="true">
+      <Output TaskParameter="ExitCode" PropertyName="_TsZigExit" />
+    </Exec>
+    <Error Condition="$(_TsCC.StartsWith('zig ')) And '$(_TsZigExit)' != '0'"
+           Text="编译 $(_TsRid) 版 Tailscale 需要 C 编译器：没有找到 gcc，也没有找到 zig（https://ziglang.org/download/）。请安装其中一个，或用 -p:TailscaleCC=... 指定，或者用 -p:EnableTailscale=false 跳过。" />
+  </Target>
+
+  <Target Name="BuildTailscaleNative"
+          DependsOnTargets="_TailscaleResolveToolchain"
+          Condition="'$(EnableTailscale)' == 'true' And '$(_TsSkipReason)' == '' And '$(DesignTimeBuild)' != 'true'"
+          Inputs="@(_TsGoSources);$(MSBuildThisFileFullPath)"
+          Outputs="$(TailscaleNativeLib)">
+    <PropertyGroup>
+      <!-- 版本号以 go.mod 里的 tailscale.com 为准，升级时只改 go.mod -->
+      <_TsVersion>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(TailscaleNativeSourceDir)go.mod')), 'tailscale\.com v([0-9][0-9.]*)').Groups[1].Value)</_TsVersion>
+      <!-- build-tags.txt：一行一个标签，# 开头是注释 -->
+      <_TsTags>$([System.Text.RegularExpressions.Regex]::Replace($([System.IO.File]::ReadAllText('$(TailscaleNativeSourceDir)build-tags.txt')), '#[^\r\n]*', ''))</_TsTags>
+      <_TsTags>$([System.Text.RegularExpressions.Regex]::Replace($(_TsTags.Trim()), '\s+', ','))</_TsTags>
+      <_TsLdFlags>-s -w -buildid= -X tailscale.com/version.longStamp=$(_TsVersion) -X tailscale.com/version.shortStamp=$(_TsVersion)</_TsLdFlags>
+      <!-- zig 不支持 Go 在 -s 时传给链接器的参数 -->
+      <_TsLdFlags Condition="$(_TsCC.StartsWith('zig ')) And '$(_TsGoOS)' == 'darwin'">$(_TsLdFlags.Replace('-s -w ', ''))</_TsLdFlags>
+    </PropertyGroup>
+    <MakeDir Directories="$(TailscaleNativeOutDir)" />
+    <Message Importance="high" Text="Tailscale: 编译 $(_TsRid) 原生库 $(_TsVersion)（GOOS=$(_TsGoOS) GOARCH=$(_TsGoArch) CC=$(_TsCC)）" />
+    <Exec WorkingDirectory="$(TailscaleNativeSourceDir)"
+          Command="&quot;$(TailscaleGo)&quot; build -buildmode=c-shared -trimpath -buildvcs=false -mod=readonly -tags=$(_TsTags) -ldflags=&quot;$(_TsLdFlags)&quot; -o &quot;$(TailscaleNativeLib)&quot; ."
+          EnvironmentVariables="GOOS=$(_TsGoOS);GOARCH=$(_TsGoArch);CGO_ENABLED=1;CC=$(_TsCC)" />
+  </Target>
+
+  <Target Name="_TailscaleWarnSkipped" BeforeTargets="Build"
+          Condition="'$(EnableTailscale)' == 'true' And '$(_TsSkipReason)' != '' And '$(DesignTimeBuild)' != 'true'">
+    <Warning Text="跳过 Tailscale 原生库：$(_TsSkipReason)。可以用 -p:EnableTailscale=false 关掉这条提示。" />
+  </Target>
+
+  <!-- 把编好的库加进输出和发布目录（必须在 AssignTargetPaths 之前，才会被复制） -->
+  <Target Name="_TailscaleAddNativeLib" BeforeTargets="AssignTargetPaths"
+          DependsOnTargets="BuildTailscaleNative"
+          Condition="'$(EnableTailscale)' == 'true' And '$(_TsSkipReason)' == '' And '$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <None Include="$(TailscaleNativeLib)" Link="$(TailscaleLibFileName)"
+            CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+  </Target>
+</Project>

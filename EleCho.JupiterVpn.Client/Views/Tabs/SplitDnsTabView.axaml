@@ -106,12 +106,13 @@
                                                 <m3:IconButton
                                                     AutomationProperties.Name="编辑"
                                                     Click="EditRule_Click"
-                                                    IsEnabled="{Binding !IsAdvanced}"
+                                                    IsEnabled="{Binding CanEdit}"
                                                     Symbol="Edit"
                                                     ToolTip.Tip="编辑" />
                                                 <m3:IconButton
                                                     AutomationProperties.Name="删除"
                                                     Click="DeleteRule_Click"
+                                                    IsEnabled="{Binding CanDelete}"
                                                     Symbol="Delete"
                                                     ToolTip.Tip="删除" />
                                             </StackPanel>

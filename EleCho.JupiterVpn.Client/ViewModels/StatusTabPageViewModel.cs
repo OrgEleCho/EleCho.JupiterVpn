@@ -18,8 +18,12 @@ public sealed partial class StatusTabPageViewModel : TabPageViewModel
         VpnSessionService vpnSessionService,
         VpnConnectionManager connectionManager,
         VpnStatusPresenterService statusPresenter,
-        AppStatusService appStatus) : base("状态")
+        AppStatusService appStatus,
+        TailscaleAccountService tailscaleAccounts) : base("状态")
     {
+        // Tailscale 登录 / 退出后，连接按钮的可用状态跟着变
+        tailscaleAccounts.AccountChanged += (_, _) => Dispatcher.UIThread.Post(RefreshCommandStates);
+
         _catalog = catalog;
         _vpnSessionService = vpnSessionService;
         _connectionManager = connectionManager;
@@ -82,6 +86,7 @@ public sealed partial class StatusTabPageViewModel : TabPageViewModel
         var profile = _catalog.SelectedProfile;
         return !_appStatus.IsShuttingDown &&
             profile is not null &&
+            profile is not TailscaleProfile { IsLoggedIn: false } &&
             _connectionManager.GetRuntimeState(profile.Id).connectionState is VpnConnectionState.Disconnected or VpnConnectionState.Error;
     }
 

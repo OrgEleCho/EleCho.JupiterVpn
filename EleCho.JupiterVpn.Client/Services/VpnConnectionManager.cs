@@ -105,8 +105,8 @@ public sealed class VpnConnectionManager
     public event EventHandler<(VpnProfile Profile, string Message)>? Log;
     public event EventHandler<VpnProfile>? ConnectionStateChanged;
 
-    public VpnConnectionManager()
-        : this(CreateDefaultConnection)
+    public VpnConnectionManager(TailscaleAccountService tailscaleAccounts)
+        : this(profile => CreateDefaultConnection(profile, tailscaleAccounts))
     {
     }
 
@@ -115,10 +115,11 @@ public sealed class VpnConnectionManager
         _connectionFactory = connectionFactory ?? throw new ArgumentNullException(nameof(connectionFactory));
     }
 
-    private static VpnConnection CreateDefaultConnection(VpnProfile profile) => profile switch
+    private static VpnConnection CreateDefaultConnection(VpnProfile profile, TailscaleAccountService tailscaleAccounts) => profile switch
     {
         SslVpnProfile sslProfile => new SslVpnConnection(sslProfile),
         WireGuardProfile wgProfile => new WireGuardConnection(wgProfile),
+        TailscaleProfile tsProfile => new TailscaleConnection(tsProfile, tailscaleAccounts),
         _ => throw new NotSupportedException($"Unsupported profile type: {profile.GetType().Name}")
     };
 
@@ -1075,9 +1076,13 @@ public sealed class VpnConnectionManager
                 }
             }
 
-            var timeoutMs = profile is SslVpnProfile ssl
-                ? Math.Max(90000, ssl.ConnectTimeout + 30000)
-                : 60000;
+            var timeoutMs = profile switch
+            {
+                SslVpnProfile ssl => Math.Max(90000, ssl.ConnectTimeout + 30000),
+                // 启动引擎（创建网卡）+ 最多 60 秒等待连上
+                TailscaleProfile => 90000,
+                _ => 60000,
+            };
             await connectTask.WaitAsync(TimeSpan.FromMilliseconds(timeoutMs), ct);
 
             if (!TrySetRuntimeStateForCurrentSession(

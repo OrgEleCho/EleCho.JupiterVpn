@@ -14,15 +14,30 @@ public static class UiConverters
 {
     /// <summary>协议的图标</summary>
     public static readonly IValueConverter ProtocolSymbol = new FuncValueConverter<VpnProtocolType, MaterialSymbolCodepoint>(
-        protocol => protocol == VpnProtocolType.WireGuard ? MaterialSymbolCodepoint.Bolt : MaterialSymbolCodepoint.Shield);
+        protocol => protocol switch
+        {
+            VpnProtocolType.WireGuard => MaterialSymbolCodepoint.Bolt,
+            VpnProtocolType.Tailscale => MaterialSymbolCodepoint.DeviceHub,
+            _ => MaterialSymbolCodepoint.Shield,
+        });
 
-    /// <summary>协议图块的形状, 两种协议一眼能分开</summary>
+    /// <summary>协议图块的形状, 几种协议一眼能分开</summary>
     public static readonly IValueConverter ProtocolShape = new FuncValueConverter<VpnProtocolType, RoundedPolygon>(
-        protocol => protocol == VpnProtocolType.WireGuard ? MaterialShapeCatalog.Sunny : MaterialShapeCatalog.Cookie6Sided);
+        protocol => protocol switch
+        {
+            VpnProtocolType.WireGuard => MaterialShapeCatalog.Sunny,
+            VpnProtocolType.Tailscale => MaterialShapeCatalog.Clover4Leaf,
+            _ => MaterialShapeCatalog.Cookie6Sided,
+        });
 
     /// <summary>协议的显示名</summary>
     public static readonly IValueConverter ProtocolName = new FuncValueConverter<VpnProtocolType, string>(
-        protocol => protocol == VpnProtocolType.WireGuard ? "WireGuard" : "SSLVPN");
+        protocol => protocol switch
+        {
+            VpnProtocolType.WireGuard => "WireGuard",
+            VpnProtocolType.Tailscale => "Tailscale",
+            _ => "SSLVPN",
+        });
 
     /// <summary>枚举选项的中文显示名</summary>
     public static readonly IValueConverter OptionName = new FuncValueConverter<object?, string>(value => value?.ToString() switch
@@ -32,6 +47,10 @@ public static class UiConverters
         "IcmpPing" => "ICMP Ping",
         var other => other ?? "",
     });
+
+    /// <summary>空字符串转成 null：ToolTip.Tip 绑定到空字符串时，Avalonia 仍会弹出一个空的悬浮框</summary>
+    public static readonly IValueConverter EmptyToNull = new FuncValueConverter<string?, string?>(
+        text => string.IsNullOrEmpty(text) ? null : text);
 
     /// <summary>两个值是同一个对象</summary>
     public static readonly IMultiValueConverter SameReference = new SameReferenceConverter();

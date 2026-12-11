@@ -57,6 +57,27 @@
                     <m3:MaterialSymbol Width="24" Height="24" Symbol="ChevronRight" />
                 </m3:ListItem.TrailingContent>
             </m3:ListItem>
+            <m3:ListItem
+                Classes="protocol-option"
+                Click="Tailscale_Click"
+                Content="Tailscale"
+                InteractionMode="Click"
+                SupportingContent="把设备组成一个私有网络, 支持自建 Headscale">
+                <m3:ListItem.LeadingContent>
+                    <Panel Width="44" Height="44">
+                        <shapeControls:MaterialShapeView Background="{StaticResource M3.SecondaryContainer}" Shape="{x:Static shapes:MaterialShapeCatalog.Clover4Leaf}" />
+                        <m3:MaterialSymbol
+                            Width="20"
+                            Height="20"
+                            Fill="1"
+                            Foreground="{StaticResource M3.OnSecondaryContainer}"
+                            Symbol="DeviceHub" />
+                    </Panel>
+                </m3:ListItem.LeadingContent>
+                <m3:ListItem.TrailingContent>
+                    <m3:MaterialSymbol Width="24" Height="24" Symbol="ChevronRight" />
+                </m3:ListItem.TrailingContent>
+            </m3:ListItem>
         </StackPanel>
 
         <Grid Classes="dialog-footer" ColumnDefinitions="*,Auto">

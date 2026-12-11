@@ -51,9 +51,8 @@ public partial class WireGuardStatusViewModel : VpnStatusViewModelBase
             VirtualIp = wgConn.VirtualIp ?? "-";
             Gateway = wgConn.Gateway ?? "-";
             RouteCount = wgConn.RouteCount;
-            RouteListTooltip = wgConn.Routes.Count > 0
-                ? string.Join("\n", wgConn.Routes)
-                : "无路由";
+            // 没有路由时不显示悬浮提示（卡片上已经是 0）
+            RouteListTooltip = string.Join("\n", wgConn.Routes);
 
             UploadTraffic = FormatBytes(wgConn.UploadBytes);
             DownloadTraffic = FormatBytes(wgConn.DownloadBytes);

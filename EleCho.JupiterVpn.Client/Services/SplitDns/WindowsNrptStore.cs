@@ -28,6 +28,9 @@ internal static partial class WindowsNrptStore
 
     private static readonly char[] ServerSeparators = [';', ',', ' ', '\t'];
 
+    // Tailscale 的 MagicDNS 规则都指向 100.100.100.100，由它自己维护。
+    private const string TailscaleResolver = "100.100.100.100";
+
     public static SplitDnsSystemState Read() => BuildState("", "");
 
     /// <summary>Id 为空时新增规则，否则修改已有规则。</summary>
@@ -94,6 +97,11 @@ internal static partial class WindowsNrptStore
             key.Dispose();
             throw new InvalidOperationException("此规则已被其它程序修改，请刷新后重新编辑。");
         }
+        if (ReadServers(key).Contains(TailscaleResolver))
+        {
+            key.Dispose();
+            throw new InvalidOperationException("这条规则由 Tailscale 管理，断开 Tailscale 后会自动移除。");
+        }
         return key;
     }
 
@@ -152,13 +160,16 @@ internal static partial class WindowsNrptStore
     {
         Id = id,
         Namespaces = ReadNamespaces(key),
-        DnsServers = (key.GetValue("GenericDNSServers") as string ?? "")
-            .Split(ServerSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
+        DnsServers = ReadServers(key),
         DisplayName = key.GetValue("DisplayName") as string ?? "",
         Comment = key.GetValue("Comment") as string ?? "",
         Revision = ComputeRevision(key),
         IsAdvanced = IsAdvanced(key),
+        IsTailscale = ReadServers(key).Contains(TailscaleResolver),
     };
+
+    private static string[] ReadServers(RegistryKey key) => (key.GetValue("GenericDNSServers") as string ?? "")
+        .Split(ServerSeparators, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
     private static string[] ReadNamespaces(RegistryKey key) => key.GetValue("Name") switch
     {

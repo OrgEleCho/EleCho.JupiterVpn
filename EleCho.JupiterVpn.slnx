@@ -2,6 +2,7 @@
   <!-- Core Libraries -->
   <Folder Name="/Core/">
     <Project Path="EleCho.JupiterVpn.SslVpn.Core/EleCho.JupiterVpn.SslVpn.Core.csproj" />
+    <Project Path="EleCho.JupiterVpn.Tailscale/EleCho.JupiterVpn.Tailscale.csproj" />
     <Project Path="EleCho.JupiterVpn.WireGuard.Core/EleCho.JupiterVpn.WireGuard.Core.csproj" />
   </Folder>
 

@@ -1,0 +1,60 @@
+# 编译标签：裁掉 JupiterVPN 用不到的 Tailscale 功能（库体积约 22.8MB → 16.4MB）。
+# 一行一个，# 开头是注释。要启用某个功能（例如当出口节点、SSH），删掉对应的那一行。
+
+# 不需要的服务端 / 管理功能
+ts_omit_acme
+ts_omit_appconnectors
+ts_omit_serve
+ts_omit_webclient
+ts_omit_ssh
+ts_omit_relayserver
+ts_omit_advertiseexitnode
+ts_omit_advertiseroutes
+ts_omit_c2n
+ts_omit_drive
+ts_omit_taildrop
+ts_omit_wakeonlan
+ts_omit_tailnetlock
+ts_omit_capture
+ts_omit_debug
+ts_omit_debugeventbus
+ts_omit_debugportmapper
+ts_omit_doctor
+ts_omit_clientupdate
+ts_omit_portlist
+ts_omit_posture
+ts_omit_tpm
+
+# 不上传日志
+ts_omit_logtail
+ts_omit_netlog
+
+# 不读组策略：否则 Windows 组策略里的 ControlURL / AuthKey 会覆盖用户填的设置
+ts_omit_syspolicy
+
+# 不跟随 Windows 会话锁屏切换配置（宿主程序自己管理连接）
+ts_omit_desktop_sessions
+
+# 用不到的平台和环境集成
+ts_omit_aws
+ts_omit_bird
+ts_omit_kube
+ts_omit_synology
+ts_omit_syslog
+ts_omit_systray
+ts_omit_tap
+ts_omit_outboundproxy
+ts_omit_sdnotify
+ts_omit_cloud
+ts_omit_flashappliance
+
+# 其它
+ts_omit_identityfederation
+ts_omit_oauthkey
+ts_omit_remoteconfig
+ts_omit_conn25
+ts_omit_qrcodes
+ts_omit_runtimemetrics
+ts_omit_ace
+ts_omit_favorites
+ts_omit_serviceclientprefs

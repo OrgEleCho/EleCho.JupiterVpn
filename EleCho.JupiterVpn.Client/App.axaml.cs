@@ -267,6 +267,12 @@ public partial class App : Application,
                 await ShowDialogAsync(new WireGuardProfileDialog(wgVm), ProfileDialogWidth, close => wgVm.CloseAction = close, wgVm.CancelCommand.Execute);
                 result = wgVm.DialogResult == true ? wgVm.ToProfile() : null;
                 break;
+
+            case VpnProtocolType.Tailscale:
+                var tsVm = scope.ServiceProvider.GetRequiredService<TailscaleProfileDialogViewModel>();
+                await ShowDialogAsync(new TailscaleProfileDialog(tsVm), ProfileDialogWidth, close => tsVm.CloseAction = close, tsVm.CancelCommand.Execute);
+                result = tsVm.DialogResult == true ? tsVm.ToProfile() : null;
+                break;
         }
 
         return result;
@@ -304,6 +310,16 @@ public partial class App : Application,
                 if (wgVm.DialogResult == true)
                 {
                     wg.CopyFrom(wgVm.ToProfile());
+                    success = true;
+                }
+                break;
+
+            case TailscaleProfile ts:
+                var tsVm = ActivatorUtilities.CreateInstance<TailscaleProfileDialogViewModel>(scope.ServiceProvider, ts);
+                await ShowDialogAsync(new TailscaleProfileDialog(tsVm), ProfileDialogWidth, close => tsVm.CloseAction = close, tsVm.CancelCommand.Execute);
+                if (tsVm.DialogResult == true)
+                {
+                    ts.CopyFrom(tsVm.ToProfile());
                     success = true;
                 }
                 break;

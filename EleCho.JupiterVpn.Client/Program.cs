@@ -16,6 +16,14 @@ class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        // Windows 上 Tailscale 启用出口节点时，会以 "JupiterVpn.exe /firewall {GUID}" 重新启动本程序来设置 WFP 防火墙。
+        // 这个子进程没有界面，也不能参与单实例检查，必须最先分流。
+        if (EleCho.JupiterVpn.Tailscale.TailscaleClient.TryRunFirewallChild(args, out var firewallExitCode))
+        {
+            Environment.Exit(firewallExitCode);
+            return;
+        }
+
         // macOS 特权助手模式：由 GUI 通过管理员授权以 root 启动，无界面，只负责创建 utun 与配置路由。
         // 必须在初始化日志/Avalonia 之前分流：root 进程既不能显示界面，也不应在用户目录写入 root 所有的文件。
         if (OperatingSystem.IsMacOS() && args.Length > 0 && args[0] == EleCho.JupiterVpn.SslVpn.MacPrivilegedHelper.HelperArgument)
@@ -73,6 +81,7 @@ class Program
                     services.AddSingleton<Services.AppSettingsService>();
                     services.AddSingleton<Services.ProfileCatalogService>();
                     services.AddSingleton<Services.ProfileManagementService>();
+                    services.AddSingleton<Services.TailscaleAccountService>();
                     services.AddSingleton<Services.VpnConnectionManager>();
                     services.AddSingleton<Services.VpnSessionService>();
                     services.AddSingleton<Services.VpnStatusPresenterService>();
@@ -87,6 +96,7 @@ class Program
                     services.AddSingleton<ViewModels.MainViewModel>();
                     services.AddSingleton<ViewModels.SslVpnStatusViewModel>();
                     services.AddSingleton<ViewModels.WireGuardStatusViewModel>();
+                    services.AddSingleton<ViewModels.TailscaleStatusViewModel>();
                     services.AddSingleton<ViewModels.StatusTabPageViewModel>();
                     services.AddSingleton<ViewModels.LogTabPageViewModel>();
                     services.AddSingleton<ViewModels.SettingsTabPageViewModel>();
@@ -96,6 +106,7 @@ class Program
                     services.AddScoped<ViewModels.SelectProtocolDialogViewModel>();
                     services.AddScoped<ViewModels.SslVpnProfileDialogViewModel>();
                     services.AddScoped<ViewModels.WireGuardProfileDialogViewModel>();
+                    services.AddScoped<ViewModels.TailscaleProfileDialogViewModel>();
                     services.AddScoped<ViewModels.WireGuardRawConfigDialogViewModel>();
 
                     // 注册 Views

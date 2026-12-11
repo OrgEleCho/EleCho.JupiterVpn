@@ -300,3 +300,117 @@ public partial class WireGuardProfile : VpnProfile
         UsePrivateNetworkProfile = data.UsePrivateNetworkProfile
     };
 }
+
+/// <summary>
+/// Tailscale 配置
+/// </summary>
+public partial class TailscaleProfile : VpnProfile
+{
+    /// <summary>Tailscale 网卡的默认名字（每个进程只有一块）。</summary>
+    public const string DefaultAdapterName = "Jupiter Tailscale";
+
+    public TailscaleProfile()
+    {
+        AdapterName = DefaultAdapterName;
+    }
+
+    public override VpnProtocolType ProtocolType => VpnProtocolType.Tailscale;
+
+    [ObservableProperty] public partial string ControlUrl { get; set; } = "";
+    [ObservableProperty] public partial string AuthKey { get; set; } = "";
+    [ObservableProperty] public partial string Hostname { get; set; } = "";
+    [ObservableProperty] public partial bool AcceptRoutes { get; set; } = true;
+    [ObservableProperty] public partial bool AcceptDns { get; set; } = true;
+    [ObservableProperty] public partial string ExitNodeId { get; set; } = "";
+    [ObservableProperty] public partial bool ExitNodeAllowLanAccess { get; set; }
+
+    // 登录后缓存的账号信息：未连接时也能显示组织信息
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsLoggedIn))]
+    public partial string AccountName { get; set; } = "";
+    [ObservableProperty] public partial string AccountDisplayName { get; set; } = "";
+    [ObservableProperty] public partial string Tailnet { get; set; } = "";
+    [ObservableProperty] public partial string MagicDnsSuffix { get; set; } = "";
+    [ObservableProperty] public partial string DeviceName { get; set; } = "";
+
+    /// <summary>是否已经登录（登录和连接是分开的：登录后才能连接）。</summary>
+    public bool IsLoggedIn => !string.IsNullOrEmpty(AccountName);
+
+    public void SetAccount(string accountName, string displayName, string tailnet, string magicDnsSuffix, string deviceName)
+    {
+        AccountDisplayName = displayName;
+        Tailnet = tailnet;
+        MagicDnsSuffix = magicDnsSuffix;
+        if (!string.IsNullOrEmpty(deviceName))
+            DeviceName = deviceName;
+        AccountName = accountName;
+    }
+
+    public void ClearAccount() => SetAccount("", "", "", "", "");
+
+    /// <summary>控制服务器的显示名：官方服务器显示 "Tailscale"，自建服务器显示主机名。</summary>
+    public override string DisplayServer => string.IsNullOrWhiteSpace(ControlUrl)
+        ? "Tailscale"
+        : Uri.TryCreate(ControlUrl, UriKind.Absolute, out var uri) ? uri.Host : ControlUrl;
+
+    partial void OnControlUrlChanged(string value) => OnPropertyChanged(nameof(DisplayServer));
+
+    public void CopyFrom(TailscaleProfile source)
+    {
+        Name = source.Name;
+        AdapterName = source.AdapterName;
+        AutoConnectOnStartup = source.AutoConnectOnStartup;
+        InfiniteReconnect = source.InfiniteReconnect;
+        AuthKey = source.AuthKey;
+        Hostname = source.Hostname;
+        AcceptRoutes = source.AcceptRoutes;
+        AcceptDns = source.AcceptDns;
+        ExitNodeId = source.ExitNodeId;
+        ExitNodeAllowLanAccess = source.ExitNodeAllowLanAccess;
+        // 账号信息不随编辑改变；换了控制服务器则原来的登录不再适用
+        if (ControlUrl != source.ControlUrl)
+            ClearAccount();
+        ControlUrl = source.ControlUrl;
+    }
+
+    public override VpnProfileData ToData() => new TailscaleProfileData
+    {
+        Id = Id,
+        Name = Name,
+        AdapterName = AdapterName,
+        AutoConnectOnStartup = AutoConnectOnStartup,
+        InfiniteReconnect = InfiniteReconnect,
+        ControlUrl = ControlUrl,
+        AuthKey = AuthKey,
+        Hostname = Hostname,
+        AcceptRoutes = AcceptRoutes,
+        AcceptDns = AcceptDns,
+        ExitNodeId = ExitNodeId,
+        ExitNodeAllowLanAccess = ExitNodeAllowLanAccess,
+        AccountName = AccountName,
+        AccountDisplayName = AccountDisplayName,
+        Tailnet = Tailnet,
+        MagicDnsSuffix = MagicDnsSuffix,
+        DeviceName = DeviceName,
+    };
+
+    public static TailscaleProfile FromData(TailscaleProfileData data) => new()
+    {
+        Id = data.Id,
+        Name = data.Name,
+        AdapterName = string.IsNullOrWhiteSpace(data.AdapterName) ? DefaultAdapterName : data.AdapterName,
+        AutoConnectOnStartup = data.AutoConnectOnStartup,
+        InfiniteReconnect = data.InfiniteReconnect,
+        ControlUrl = data.ControlUrl,
+        AuthKey = data.AuthKey,
+        Hostname = data.Hostname,
+        AcceptRoutes = data.AcceptRoutes,
+        AcceptDns = data.AcceptDns,
+        ExitNodeId = data.ExitNodeId,
+        ExitNodeAllowLanAccess = data.ExitNodeAllowLanAccess,
+        AccountName = data.AccountName,
+        AccountDisplayName = data.AccountDisplayName,
+        Tailnet = data.Tailnet,
+        MagicDnsSuffix = data.MagicDnsSuffix,
+        DeviceName = data.DeviceName,
+    };
+}

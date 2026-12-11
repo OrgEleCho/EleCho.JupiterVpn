@@ -10,6 +10,7 @@ public sealed partial class VpnStatusPresenterService : ObservableObject
 
     public SslVpnStatusViewModel SslVpnStatus { get; }
     public WireGuardStatusViewModel WireGuardStatus { get; }
+    public TailscaleStatusViewModel TailscaleStatus { get; }
 
     [ObservableProperty]
     public partial VpnStatusViewModelBase? CurrentStatusViewModel { get; set; }
@@ -17,11 +18,13 @@ public sealed partial class VpnStatusPresenterService : ObservableObject
     public VpnStatusPresenterService(
         VpnConnectionManager connectionManager,
         SslVpnStatusViewModel sslVpnStatus,
-        WireGuardStatusViewModel wireGuardStatus)
+        WireGuardStatusViewModel wireGuardStatus,
+        TailscaleStatusViewModel tailscaleStatus)
     {
         _connectionManager = connectionManager;
         SslVpnStatus = sslVpnStatus;
         WireGuardStatus = wireGuardStatus;
+        TailscaleStatus = tailscaleStatus;
     }
 
     public void RefreshSelectedProfile(VpnProfile? selectedProfile)
@@ -44,6 +47,13 @@ public sealed partial class VpnStatusPresenterService : ObservableObject
         {
             CurrentStatusViewModel = WireGuardStatus;
             WireGuardStatus.UpdateFromConnection(conn, selectedProfile);
+            return;
+        }
+
+        if (selectedProfile is TailscaleProfile)
+        {
+            CurrentStatusViewModel = TailscaleStatus;
+            TailscaleStatus.UpdateFromConnection(conn, selectedProfile);
             return;
         }
 

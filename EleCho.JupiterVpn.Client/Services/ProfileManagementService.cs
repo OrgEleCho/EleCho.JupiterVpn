@@ -48,6 +48,7 @@ public sealed class ProfileManagementService
             {
                 SslVpnProfileData ssl => SslVpnProfile.FromData(ssl),
                 WireGuardProfileData wg => WireGuardProfile.FromData(wg),
+                TailscaleProfileData ts => TailscaleProfile.FromData(ts),
                 _ => null
             };
 
@@ -142,6 +143,8 @@ public sealed class ProfileManagementService
 
         var name = selected.Name;
         _catalog.Profiles.Remove(selected);
+        if (selected is TailscaleProfile)
+            DeleteTailscaleState(selected);
         _catalog.SelectedProfile = _catalog.Profiles.FirstOrDefault();
         await SaveProfilesAsync();
 
@@ -175,12 +178,29 @@ public sealed class ProfileManagementService
         return true;
     }
 
+    /// <summary>删除 Tailscale 配置时一并删掉它的登录状态（设备会留在 tailnet 里，需要的话在管理后台移除）。</summary>
+    private void DeleteTailscaleState(VpnProfile profile)
+    {
+        var dir = TailscaleConnection.GetStateDirectory(profile.Id);
+        try
+        {
+            if (Directory.Exists(dir))
+                Directory.Delete(dir, recursive: true);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogWarning(ex, "删除 Tailscale 登录状态失败: {Dir}", dir);
+        }
+    }
+
     private static VpnProfile CloneProfile(VpnProfile source)
     {
         return source switch
         {
             SslVpnProfile ssl => SslVpnProfile.FromData((SslVpnProfileData)ssl.ToData()),
             WireGuardProfile wg => WireGuardProfile.FromData((WireGuardProfileData)wg.ToData()),
+            // 克隆出来的是新配置（新 Id），不带原配置的登录状态
+            TailscaleProfile ts => TailscaleProfile.FromData((TailscaleProfileData)ts.ToData()),
             _ => throw new NotSupportedException($"Unsupported profile type: {source.GetType().Name}")
         };
     }

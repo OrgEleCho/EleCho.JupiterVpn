@@ -30,6 +30,7 @@ public sealed class DiagnosticsService
             sb.AppendLine($"OS: {RuntimeInformation.OSDescription}");
             sb.AppendLine($"Framework: {RuntimeInformation.FrameworkDescription}");
             sb.AppendLine($"ProcessArch: {RuntimeInformation.ProcessArchitecture}");
+            sb.AppendLine($"Tailscale: {EleCho.JupiterVpn.Tailscale.TailscaleRuntime.Version ?? "未内置"}");
             sb.AppendLine($"Machine: {Environment.MachineName}");
             sb.AppendLine($"Uptime(ms): {Environment.TickCount64}");
 

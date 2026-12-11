@@ -3,6 +3,7 @@
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:m3="https://github.com/Shirasagi0012/Material3Expressive.Avalonia"
+    xmlns:views="using:EleCho.JupiterVpn.Client.Views"
     xmlns:vm="using:EleCho.JupiterVpn.Client.ViewModels"
     x:DataType="vm:SplitDnsRuleDialogViewModel">
     <!--  由 MainWindow 放在 dialog-surface 里 (宽 560)  -->
@@ -67,7 +68,7 @@
                 MaxLines="3"
                 Text="{Binding ErrorMessage}"
                 TextTrimming="CharacterEllipsis"
-                ToolTip.Tip="{Binding ErrorMessage}" />
+                ToolTip.Tip="{Binding ErrorMessage, Converter={x:Static views:UiConverters.EmptyToNull}}" />
             <StackPanel Grid.Column="1" Classes="dialog-actions">
                 <Button
                     Command="{Binding CancelCommand}"

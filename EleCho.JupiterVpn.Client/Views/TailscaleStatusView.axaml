@@ -1,0 +1,297 @@
+<UserControl
+    x:Class="EleCho.JupiterVpn.Client.Views.TailscaleStatusView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:m3="https://github.com/Shirasagi0012/Material3Expressive.Avalonia"
+    xmlns:shapeControls="using:MaterialShapes.Controls"
+    xmlns:shapes="using:MaterialShapes"
+    xmlns:vm="using:EleCho.JupiterVpn.Client.ViewModels"
+    x:DataType="vm:TailscaleStatusViewModel">
+
+    <UserControl.Styles>
+        <!--  账号卡片: 左边的头像 / 图标  -->
+        <Style Selector="Border.avatar">
+            <Setter Property="Width" Value="48" />
+            <Setter Property="Height" Value="48" />
+            <Setter Property="CornerRadius" Value="24" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{StaticResource M3.PrimaryContainer}" />
+        </Style>
+        <Style Selector="Border.avatar > TextBlock">
+            <Setter Property="m3:MaterialText.Style" Value="{m3:Typography TitleLarge}" />
+            <Setter Property="Foreground" Value="{StaticResource M3.OnPrimaryContainer}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.account-name">
+            <Setter Property="m3:MaterialText.Style" Value="{m3:Typography TitleMedium}" />
+            <Setter Property="Foreground" Value="{StaticResource M3.OnSurface}" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <!--  设备列表: 左边是在线状态点  -->
+        <Style Selector="Ellipse.peer-dot">
+            <Setter Property="Width" Value="10" />
+            <Setter Property="Height" Value="10" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Fill" Value="{StaticResource M3.OutlineVariant}" />
+        </Style>
+        <Style Selector="Ellipse.peer-dot.online">
+            <Setter Property="Fill" Value="{StaticResource M3.Primary}" />
+        </Style>
+        <Style Selector="Grid.peer-row">
+            <Setter Property="MinHeight" Value="48" />
+        </Style>
+        <Style Selector="Grid.peer-row TextBlock.peer-name">
+            <Setter Property="m3:MaterialText.Style" Value="{m3:Typography BodyLarge}" />
+            <Setter Property="Foreground" Value="{StaticResource M3.OnSurface}" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="Border.exit-chip">
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="8,2" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{StaticResource M3.TertiaryContainer}" />
+            <Setter Property="TextElement.Foreground" Value="{StaticResource M3.OnTertiaryContainer}" />
+        </Style>
+        <Style Selector="TextBlock.warning">
+            <Setter Property="Foreground" Value="{StaticResource M3.Error}" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel Spacing="16">
+        <!--  ===== 账号: 登录和连接分开, 未连接时也显示 tailnet 信息 =====  -->
+        <Border Classes="card">
+            <StackPanel Spacing="14">
+
+                <!--  未登录  -->
+                <Grid
+                    ColumnDefinitions="Auto,*,Auto"
+                    ColumnSpacing="16"
+                    IsVisible="{Binding ShowLoginPrompt}">
+                    <Panel
+                        Width="48"
+                        Height="48"
+                        VerticalAlignment="Center">
+                        <shapeControls:MaterialShapeView Background="{StaticResource M3.SecondaryContainer}" Shape="{x:Static shapes:MaterialShapeCatalog.Clover4Leaf}" />
+                        <m3:MaterialSymbol
+                            Width="22"
+                            Height="22"
+                            Fill="1"
+                            Foreground="{StaticResource M3.OnSecondaryContainer}"
+                            Symbol="DeviceHub" />
+                    </Panel>
+                    <StackPanel
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Spacing="2">
+                        <TextBlock Classes="account-name" Text="还没有登录 Tailscale" />
+                        <TextBlock
+                            Classes="sub"
+                            Text="登录后就能看到 tailnet 的信息, 再按 &quot;连接&quot; 接入网络"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button
+                        Grid.Column="2"
+                        VerticalAlignment="Center"
+                        Command="{Binding LoginCommand}"
+                        Content="登录"
+                        m3:MaterialButton.Icon="{m3:Symbol Login}" />
+                </Grid>
+
+                <!--  正在登录  -->
+                <Grid
+                    ColumnDefinitions="Auto,*,Auto"
+                    ColumnSpacing="16"
+                    IsVisible="{Binding IsLoggingIn}">
+                    <Panel
+                        Width="48"
+                        Height="48"
+                        VerticalAlignment="Center">
+                        <shapeControls:MaterialShapeView Background="{StaticResource M3.TertiaryContainer}" Shape="{x:Static shapes:MaterialShapeCatalog.Clover4Leaf}" />
+                        <m3:MaterialSymbol
+                            Width="22"
+                            Height="22"
+                            Fill="1"
+                            Foreground="{StaticResource M3.OnTertiaryContainer}"
+                            Symbol="OpenInBrowser" />
+                    </Panel>
+                    <StackPanel
+                        Grid.Column="1"
+                        VerticalAlignment="Center"
+                        Spacing="2">
+                        <TextBlock Classes="account-name" Text="等待浏览器登录" />
+                        <TextBlock
+                            Classes="sub"
+                            Text="在打开的浏览器页面里完成授权, 完成后这里会显示账号信息"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                    <StackPanel
+                        Grid.Column="2"
+                        VerticalAlignment="Center"
+                        Orientation="Horizontal"
+                        Spacing="8">
+                        <Button
+                            Command="{Binding CancelLoginCommand}"
+                            Content="取消"
+                            Theme="{StaticResource MaterialTextButtonTheme}" />
+                        <Button
+                            Command="{Binding OpenLoginUrlCommand}"
+                            Content="打开登录页面"
+                            IsVisible="{Binding HasPendingLogin}"
+                            Theme="{StaticResource MaterialTonalButtonTheme}"
+                            m3:MaterialButton.Icon="{m3:Symbol OpenInBrowser}" />
+                    </StackPanel>
+                </Grid>
+
+                <!--  已登录: 账号和 tailnet  -->
+                <StackPanel IsVisible="{Binding IsLoggedIn}" Spacing="16">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="16">
+                        <Border Classes="avatar">
+                            <TextBlock Text="{Binding AccountInitial}" />
+                        </Border>
+                        <StackPanel
+                            Grid.Column="1"
+                            VerticalAlignment="Center"
+                            Spacing="2">
+                            <TextBlock Classes="account-name" Text="{Binding AccountDisplayName}" />
+                            <TextBlock Classes="sub" Text="{Binding AccountName}" />
+                        </StackPanel>
+                        <Button
+                            Grid.Column="2"
+                            VerticalAlignment="Center"
+                            Command="{Binding LogoutCommand}"
+                            Content="退出登录"
+                            Theme="{StaticResource MaterialTextButtonTheme}"
+                            m3:MaterialButton.Icon="{m3:Symbol Logout}" />
+                    </Grid>
+                    <UniformGrid
+                        ColumnSpacing="24"
+                        Columns="2"
+                        RowSpacing="14">
+                        <StackPanel Classes="info">
+                            <TextBlock Text="tailnet" />
+                            <SelectableTextBlock Text="{Binding TailnetName}" />
+                        </StackPanel>
+                        <StackPanel Classes="info">
+                            <TextBlock Text="设备名" />
+                            <SelectableTextBlock Text="{Binding DeviceName}" />
+                        </StackPanel>
+                        <StackPanel Classes="info">
+                            <TextBlock Text="MagicDNS" />
+                            <SelectableTextBlock Text="{Binding MagicDnsSuffix}" />
+                        </StackPanel>
+                        <StackPanel Classes="info">
+                            <TextBlock Text="控制服务器" />
+                            <SelectableTextBlock Text="{Binding ControlServer}" />
+                        </StackPanel>
+                    </UniformGrid>
+                </StackPanel>
+
+                <TextBlock
+                    Classes="warning"
+                    IsVisible="{Binding HasActionError}"
+                    Text="{Binding ActionError}" />
+            </StackPanel>
+        </Border>
+
+        <!--  ===== 已登录但没连接 =====  -->
+        <Border Classes="card" IsVisible="{Binding ShowConnectHint}">
+            <TextBlock
+                Classes="sub"
+                Text="连接后显示本机地址、设备列表和出口节点"
+                TextWrapping="Wrap" />
+        </Border>
+
+        <!--  ===== 连接后: 本机 =====  -->
+        <Border Classes="card details" IsVisible="{Binding IsConnected}">
+            <StackPanel Spacing="14">
+                <TextBlock Classes="card-title" Text="本机" />
+                <StackPanel Classes="info">
+                    <TextBlock Text="地址" />
+                    <SelectableTextBlock Text="{Binding SelfAddresses}" />
+                </StackPanel>
+                <TextBlock
+                    Classes="warning"
+                    IsVisible="{Binding HasHealthWarning}"
+                    Text="{Binding HealthWarning}" />
+            </StackPanel>
+        </Border>
+
+        <!--  ===== 连接后: 出口节点 =====  -->
+        <Border Classes="card" IsVisible="{Binding IsConnected}">
+            <StackPanel Spacing="12">
+                <TextBlock Classes="card-title" Text="出口节点" />
+                <ComboBox
+                    Classes="field"
+                    ItemsSource="{Binding ExitNodes}"
+                    SelectedItem="{Binding SelectedExitNode}"
+                    Theme="{StaticResource MaterialOutlinedComboBoxTheme}"
+                    m3:MaterialComboBox.Label="所有流量经由">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TailscaleExitNodeOption">
+                            <TextBlock Text="{Binding Name}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Grid Classes="switch-field" ColumnDefinitions="*,Auto">
+                    <StackPanel>
+                        <TextBlock Text="允许访问局域网" />
+                        <TextBlock Classes="sub" Text="使用出口节点时, 仍然可以直接访问本地局域网里的设备" />
+                    </StackPanel>
+                    <ToggleSwitch IsChecked="{Binding ExitNodeAllowLanAccess}" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!--  ===== 连接后: 设备 =====  -->
+        <Border Classes="card" IsVisible="{Binding IsConnected}">
+            <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Classes="card-title" Text="设备" />
+                    <TextBlock
+                        Grid.Column="1"
+                        Classes="sub"
+                        Text="{Binding PeerSummary}" />
+                </Grid>
+                <ItemsControl ItemsSource="{Binding Peers}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:TailscalePeerItem">
+                            <Grid
+                                Classes="peer-row"
+                                ColumnDefinitions="Auto,*,Auto,Auto"
+                                ColumnSpacing="14">
+                                <Ellipse Classes="peer-dot" Classes.online="{Binding Online}" />
+                                <StackPanel
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    Spacing="1">
+                                    <TextBlock Classes="peer-name" Text="{Binding Name}" />
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Classes="sub" Text="{Binding Os}" />
+                                        <TextBlock Classes="sub" Text="{Binding ConnectionText}" />
+                                    </StackPanel>
+                                </StackPanel>
+                                <Border
+                                    Grid.Column="2"
+                                    Classes="exit-chip"
+                                    IsVisible="{Binding IsExitNode}">
+                                    <TextBlock Classes="sub" Text="出口节点" />
+                                </Border>
+                                <Button
+                                    Grid.Column="3"
+                                    VerticalAlignment="Center"
+                                    Command="{Binding $parent[UserControl].((vm:TailscaleStatusViewModel)DataContext).CopyTextCommand}"
+                                    CommandParameter="{Binding Address}"
+                                    Content="{Binding Address}"
+                                    Theme="{StaticResource MaterialTextButtonTheme}"
+                                    ToolTip.Tip="{Binding AllAddresses, StringFormat={}{0}&#10;点击复制}"
+                                    m3:MaterialButton.Icon="{m3:Symbol ContentCopy}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

@@ -51,9 +51,8 @@ public partial class SslVpnStatusViewModel : VpnStatusViewModelBase
             SubnetMask = sslConn.SubnetMask ?? "-";
             Dns = sslConn.Dns ?? "-";
             RouteCount = sslConn.RouteCount;
-            RouteListTooltip = sslConn.Routes.Count > 0
-                ? string.Join("\n", sslConn.Routes)
-                : "无路由";
+            // 没有路由时不显示悬浮提示（卡片上已经是 0）
+            RouteListTooltip = string.Join("\n", sslConn.Routes);
 
             UploadTraffic = FormatBytes(sslConn.UploadBytes);
             DownloadTraffic = FormatBytes(sslConn.DownloadBytes);

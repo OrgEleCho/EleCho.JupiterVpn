@@ -31,8 +31,8 @@ public sealed partial class SplitDnsTabPageViewModel : TabPageViewModel
     }
 
     private bool CanOperate() => IsSupported && !IsBusy;
-    private bool CanEdit() => CanOperate() && SelectedRule is { IsAdvanced: false };
-    private bool CanDelete() => CanOperate() && SelectedRule is not null;
+    private bool CanEdit() => CanOperate() && SelectedRule is { CanEdit: true };
+    private bool CanDelete() => CanOperate() && SelectedRule is { CanDelete: true };
 
     partial void OnIsBusyChanged(bool value) => RefreshCommands();
     partial void OnSelectedRuleChanged(SplitDnsRule? value) => RefreshCommands();

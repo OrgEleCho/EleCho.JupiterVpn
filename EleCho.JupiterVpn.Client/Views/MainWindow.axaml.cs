@@ -195,6 +195,12 @@ public partial class MainWindow : Window
         _viewModel?.NewWireGuardProfileCommand.Execute(null);
     }
 
+    private void NewTailscale_Click(object? sender, RoutedEventArgs e)
+    {
+        NewMenu.IsOpen = false;
+        _viewModel?.NewTailscaleProfileCommand.Execute(null);
+    }
+
     private void ImportWireGuard_Click(object? sender, RoutedEventArgs e)
     {
         NewMenu.IsOpen = false;

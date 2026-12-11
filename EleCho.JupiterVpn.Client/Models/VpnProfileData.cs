@@ -13,7 +13,8 @@ namespace EleCho.JupiterVpn.Client.Models;
 public enum VpnProtocolType
 {
     SSLVPN,
-    WireGuard
+    WireGuard,
+    Tailscale
 }
 
 /// <summary>
@@ -33,6 +34,7 @@ public enum VpnConnectionState
 /// </summary>
 [JsonDerivedType(typeof(SslVpnProfileData), "sslvpn")]
 [JsonDerivedType(typeof(WireGuardProfileData), "wireguard")]
+[JsonDerivedType(typeof(TailscaleProfileData), "tailscale")]
 public abstract class VpnProfileData
 {
     public Guid Id { get; set; } = Guid.NewGuid();
@@ -102,4 +104,33 @@ public sealed class WireGuardProfileData : VpnProfileData
     public int PersistentKeepalive { get; set; } = 25;
     public int Mtu { get; set; } = 0;
     public bool UsePrivateNetworkProfile { get; set; } = true;
+}
+
+/// <summary>
+/// Tailscale 配置数据。登录凭据不在这里，由 Tailscale 自己保存在每个配置的状态目录里；
+/// Account* 是登录后缓存的账号信息，未连接时用来显示组织信息。
+/// </summary>
+public sealed class TailscaleProfileData : VpnProfileData
+{
+    public override VpnProtocolType Protocol => VpnProtocolType.Tailscale;
+    /// <summary>控制服务器地址，为空时使用 Tailscale 官方服务器；自建 Headscale 时填它的地址。</summary>
+    public string ControlUrl { get; set; } = "";
+    /// <summary>预授权密钥，填了就不需要浏览器登录。</summary>
+    public string AuthKey { get; set; } = "";
+    /// <summary>在 tailnet 里显示的设备名，为空时使用系统主机名。</summary>
+    public string Hostname { get; set; } = "";
+    public bool AcceptRoutes { get; set; } = true;
+    public bool AcceptDns { get; set; } = true;
+    /// <summary>出口节点（StableNodeID），为空表示不用。</summary>
+    public string ExitNodeId { get; set; } = "";
+    public bool ExitNodeAllowLanAccess { get; set; }
+
+    /// <summary>登录的账号（LoginName），为空表示没有登录。</summary>
+    public string AccountName { get; set; } = "";
+    public string AccountDisplayName { get; set; } = "";
+    /// <summary>tailnet（组织）名。</summary>
+    public string Tailnet { get; set; } = "";
+    public string MagicDnsSuffix { get; set; } = "";
+    /// <summary>这台电脑在 tailnet 里的名字。</summary>
+    public string DeviceName { get; set; } = "";
 }

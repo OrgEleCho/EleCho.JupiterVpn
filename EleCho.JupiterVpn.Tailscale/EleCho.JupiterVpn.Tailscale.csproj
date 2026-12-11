@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Tailscale 的 .NET 封装。原生库（native/ 下的 Go 代码）由可执行项目导入 build/Tailscale.Native.targets 编译，
+    这里只放 P/Invoke 和托管 API。
+  -->
+  <PropertyGroup>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="native\**" />
+    <Compile Remove="native\**" />
+  </ItemGroup>
+</Project>

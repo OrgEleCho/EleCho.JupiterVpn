@@ -135,8 +135,11 @@ public partial class MainViewModel : ViewModelBase
         LogTabPageViewModel logTabPageViewModel,
         SettingsTabPageViewModel settingsTabPageViewModel,
         DiagnosticsTabPageViewModel diagnosticsTabPageViewModel,
-        SplitDnsTabPageViewModel splitDnsTabPageViewModel)
+        SplitDnsTabPageViewModel splitDnsTabPageViewModel,
+        TailscaleAccountService tailscaleAccounts)
     {
+        tailscaleAccounts.AccountChanged += (_, _) => RefreshCommands();
+
         _logger = logger;
         _appLogService = appLogService;
         _appStatusService = appStatusService;
@@ -395,6 +398,12 @@ public partial class MainViewModel : ViewModelBase
     });
 
     [RelayCommand]
+    private Task NewTailscaleProfileAsync() => RunCommandSafelyAsync("新建配置", async () =>
+    {
+        await _profileManagementService.NewProfileAsync(VpnProtocolType.Tailscale);
+    });
+
+    [RelayCommand]
     private Task EditProfileAsync() => RunCommandSafelyAsync("编辑配置", async () =>
     {
         await _profileManagementService.EditSelectedProfileAsync();
@@ -535,7 +544,9 @@ public partial class MainViewModel : ViewModelBase
         }
     }
 
+    // Tailscale 要先登录才能连接
     private bool CanConnect => !_appStatusService.IsShuttingDown && SelectedProfile is not null &&
+        SelectedProfile is not TailscaleProfile { IsLoggedIn: false } &&
         _connectionManager.GetRuntimeState(SelectedProfile.Id).connectionState is VpnConnectionState.Disconnected or VpnConnectionState.Error;
 
     private bool CanDisconnect => SelectedProfile is not null &&

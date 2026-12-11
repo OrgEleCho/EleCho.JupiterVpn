@@ -114,7 +114,7 @@
                                     </StackPanel>
                                 </Grid>
                             </Border>
-                            <Border Classes="stat-tile" ToolTip.Tip="{Binding RouteListTooltip}">
+                            <Border Classes="stat-tile" ToolTip.Tip="{Binding RouteListTooltip, Converter={x:Static views:UiConverters.EmptyToNull}}">
                                 <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
                                     <Border Classes="stat-icon">
                                         <m3:MaterialSymbol Symbol="Route" />
@@ -135,6 +135,9 @@
                                 </DataTemplate>
                                 <DataTemplate DataType="vm:WireGuardStatusViewModel">
                                     <views:WireGuardStatusView />
+                                </DataTemplate>
+                                <DataTemplate DataType="vm:TailscaleStatusViewModel">
+                                    <views:TailscaleStatusView />
                                 </DataTemplate>
                             </ContentControl.DataTemplates>
                         </ContentControl>

@@ -54,6 +54,7 @@
   <ItemGroup>
     <ProjectReference Include="..\EleCho.JupiterVpn.SslVpn.Core\EleCho.JupiterVpn.SslVpn.Core.csproj" />
     <ProjectReference Include="..\EleCho.JupiterVpn.WireGuard.Core\EleCho.JupiterVpn.WireGuard.Core.csproj" />
+    <ProjectReference Include="..\EleCho.JupiterVpn.Tailscale\EleCho.JupiterVpn.Tailscale.csproj" />
   </ItemGroup>
 
   <!-- 引用项目（不带 RID 构建）会把 wintun.dll 带进来：发布到非 Windows 目标时剔除 -->
@@ -75,4 +76,7 @@
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
+
+  <!-- Tailscale 原生库（Go）：按本项目的目标 RID 编译并放进输出 / 发布目录 -->
+  <Import Project="..\EleCho.JupiterVpn.Tailscale\build\Tailscale.Native.targets" />
 </Project>

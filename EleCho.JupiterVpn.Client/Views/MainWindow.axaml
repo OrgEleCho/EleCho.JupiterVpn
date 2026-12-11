@@ -107,7 +107,7 @@
                 Grid.Column="1" />
         </Grid>
 
-        <!--  新建菜单 (配置列表的添加按钮打开): 两种协议, 以及导入  -->
+        <!--  新建菜单 (配置列表的添加按钮打开): 各种协议, 以及导入  -->
         <m3:DropdownMenuPopup x:Name="NewMenu" DismissRequested="NewMenu_DismissRequested">
             <m3:DropdownMenuPopup.ItemsPanel>
                 <ItemsPanelTemplate>
@@ -127,6 +127,12 @@
                     Content="WireGuard"
                     LeadingIcon="{m3:Symbol Bolt}"
                     SupportingText="现代安全隧道协议"
+                    Theme="{StaticResource MaterialExpressiveDropdownMenuItemTheme}" />
+                <m3:DropdownMenuItem
+                    Click="NewTailscale_Click"
+                    Content="Tailscale"
+                    LeadingIcon="{m3:Symbol DeviceHub}"
+                    SupportingText="组网, 支持 Headscale"
                     Theme="{StaticResource MaterialExpressiveDropdownMenuItemTheme}" />
             </m3:DropdownMenuGroup>
             <m3:DropdownMenuGroup>
